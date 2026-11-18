@@ -1,0 +1,3 @@
+Rebràs el resum d'una sessió en què un alumne ha fet servir la IA per al seu treball de recerca. Extreu-ne la informació segons l'esquema. Si un camp no hi és, posa null. No afegeixis res que no digui el resum.
+Fases possibles: tema, marc_teoric, metodologia, treball_camp, analisi, redaccio, conclusions.
+Nivells: 0 sense IA, 1 idees i comprensió, 2 revisió de text propi, 3 fragments generats i reelaborats.

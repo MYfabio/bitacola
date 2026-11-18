@@ -1,0 +1,67 @@
+import { calEsborrar } from "@/lib/esborrat";
+import type { Db } from "./tipus";
+
+/** Què s'ha esborrat (o s'esborraria, en mode prova) d'un centre i curs. */
+export interface EsborratCurs {
+  centre_id: number;
+  curs: string;
+  treballs: number;
+  sessions: number;
+  declaracions: number;
+  lliuraments: number;
+  fitxers: number;
+  versions: number;
+  analisis: number;
+}
+
+interface Candidat {
+  centre_id: number;
+  curs: string;
+  termini_esborrat_mesos: number;
+}
+
+/** Cursos amb treballs on ja ha passat el termini d'esborrat. Mai el centre de demostració. */
+export async function cursosPerEsborrar(db: Db, avui: string): Promise<Candidat[]> {
+  const { rows } = await db.query<Candidat>(
+    `SELECT DISTINCT t.centre_id, t.curs, c.termini_esborrat_mesos
+     FROM treballs t JOIN centres c ON c.id = t.centre_id
+     WHERE c.es_demo = FALSE
+     ORDER BY t.centre_id, t.curs`,
+  );
+  return rows.filter((r) => calEsborrar(r.curs, r.termini_esborrat_mesos, avui));
+}
+
+const COMPTES = `
+  (SELECT count(*)::int FROM sessions_ia WHERE treball_id IN (SELECT id FROM t)) AS sessions,
+  (SELECT count(*)::int FROM declaracions WHERE treball_id IN (SELECT id FROM t)) AS declaracions,
+  (SELECT count(*)::int FROM lliuraments WHERE treball_id IN (SELECT id FROM t)) AS lliuraments,
+  (SELECT count(*)::int FROM fitxers_treball WHERE treball_id IN (SELECT id FROM t)) AS fitxers,
+  (SELECT count(*)::int FROM versions_document WHERE treball_id IN (SELECT id FROM t)) AS versions,
+  (SELECT count(*)::int FROM analisis WHERE treball_id IN (SELECT id FROM t)) AS analisis,
+  (SELECT count(*)::int FROM t) AS treballs`;
+
+/**
+ * Esborra els documents i les anàlisis d'un curs: el registre de sessions, la
+ * declaració, les còpies dels lliuraments, els fitxers i versions llegits de
+ * Drive i la traça de les crides d'IA. Del treball només queda la fila
+ * mínima (alumne, tutor, curs) per a la valoració, que segueix la normativa
+ * d'avaluació. Amb `prova`, només compta i no esborra res.
+ */
+export async function esborrarCurs(db: Db, centreId: number, curs: string, prova: boolean): Promise<EsborratCurs> {
+  const t = `WITH t AS (SELECT id FROM treballs WHERE centre_id = $1 AND curs = $2)`;
+  const { rows } = await db.query<Omit<EsborratCurs, "centre_id" | "curs">>(`${t} SELECT ${COMPTES}`, [centreId, curs]);
+  const comptes = { centre_id: centreId, curs, ...rows[0]! };
+  if (prova) return comptes;
+  await db.query(
+    `${t},
+       s AS (DELETE FROM sessions_ia WHERE treball_id IN (SELECT id FROM t) RETURNING 1),
+       d AS (DELETE FROM declaracions WHERE treball_id IN (SELECT id FROM t) RETURNING 1),
+       l AS (DELETE FROM lliuraments WHERE treball_id IN (SELECT id FROM t) RETURNING 1),
+       f AS (DELETE FROM fitxers_treball WHERE treball_id IN (SELECT id FROM t) RETURNING 1),
+       v AS (DELETE FROM versions_document WHERE treball_id IN (SELECT id FROM t) RETURNING 1),
+       a AS (DELETE FROM analisis WHERE treball_id IN (SELECT id FROM t) RETURNING 1)
+     UPDATE treballs SET titol = '', classroom_lliurament_id = NULL WHERE id IN (SELECT id FROM t)`,
+    [centreId, curs],
+  );
+  return comptes;
+}

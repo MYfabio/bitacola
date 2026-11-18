@@ -1,0 +1,27 @@
+node_modules/
+.next/
+out/
+dist/
+*.log
+.DS_Store
+
+# Secrets: només es versiona l'exemple.
+.env
+.env.*
+!.env.example
+secrets/
+certs/
+*.pem
+*.key
+vertex-sa*.json
+
+# Base de dades local, bolcats i còpies.
+.pgdev/
+*.dump
+copia-*.json
+backups/
+
+next-env.d.ts
+*.tsbuildinfo
+.vitest/
+.claude/

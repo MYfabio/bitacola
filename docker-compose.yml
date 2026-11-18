@@ -1,0 +1,63 @@
+# Bitàcola al servidor del centre: Postgres + app + Caddy (HTTPS).
+# Guia completa: docs/IMPLANTACION-SERVIDOR.md. Les variables, al fitxer .env d'aquesta
+# carpeta (plantilla: desplegament/env.produccio.example). Mai al repositori.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_USER: bitacola
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD al .env}
+      POSTGRES_DB: bitacola
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bitacola -d bitacola"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Sense ports a l'exterior: només hi arriba l'app per la xarxa interna.
+
+  app:
+    build: .
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      # Contenidor `db` de la mateixa xarxa: sense SSL (db/ssl.mjs).
+      DATABASE_URL: postgresql://bitacola:${POSTGRES_PASSWORD}@db:5432/bitacola
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/vertex-sa.json
+    volumes:
+      # El fitxer ha de ser llegible per l'usuari 1000 del contenidor (vegeu la guia).
+      - ./secrets/vertex-sa.json:/run/secrets/vertex-sa.json:ro
+    # Sense ports a l'exterior: Caddy hi arriba per la xarxa interna.
+
+  caddy:
+    # Amb certificat de Let's Encrypt per DNS-01 (Cloudflare), substituïu `image`
+    # per `build: ./desplegament/caddy` (vegeu la guia).
+    image: caddy:2-alpine
+    restart: always
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    # Només el que Caddy necessita, no tot el .env.
+    environment:
+      DOMINI: ${DOMINI:?Falta DOMINI al .env}
+      CADDY_TLS: ${CADDY_TLS:-intern}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:-}
+    volumes:
+      - ./desplegament/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/etc/caddy/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

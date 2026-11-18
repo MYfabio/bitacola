@@ -1,0 +1,3 @@
+Rebràs el resum d'una sessió en què un alumne ha fet servir la IA per a un treball de l'escola. Tipus de treball: {{TIPUS}}. Extreu-ne la informació segons l'esquema. Si un camp no hi és, posa null. No afegeixis res que no digui el resum.
+Fases possibles d'aquest treball: {{FASES}}. Si el resum parla d'una fase que no és a la llista, posa null.
+Nivells: 0 sense IA, 1 idees i comprensió, 2 revisió de text propi, 3 fragments generats i reelaborats.

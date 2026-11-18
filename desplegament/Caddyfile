@@ -1,0 +1,27 @@
+# Proxy HTTPS davant de Bitàcola. El domini i el tipus de certificat venen del
+# .env del servidor (DOMINI i CADDY_TLS). Vegeu docs/IMPLANTACION-SERVIDOR.md, fase 2.
+
+# CADDY_TLS=intern      Autoritat pròpia de Caddy. Funciona sense res més, però cal
+#                       instal·lar-ne l'arrel als equips del centre (la guia diu on és).
+(tls_intern) {
+	tls internal
+}
+
+# CADDY_TLS=fitxers     Certificat de l'autoritat del centre (o mkcert) a ./certs.
+(tls_fitxers) {
+	tls /etc/caddy/certs/cert.pem /etc/caddy/certs/key.pem
+}
+
+# CADDY_TLS=cloudflare  Let's Encrypt per DNS-01. Cal el domini a Cloudflare, el token
+#                       CLOUDFLARE_API_TOKEN i construir Caddy amb desplegament/caddy.
+(tls_cloudflare) {
+	tls {
+		dns cloudflare {$CLOUDFLARE_API_TOKEN}
+	}
+}
+
+{$DOMINI} {
+	import tls_{$CADDY_TLS:intern}
+	encode zstd gzip
+	reverse_proxy app:3000
+}

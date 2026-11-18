@@ -1,0 +1,12 @@
+﻿# Tasques programades de Bitàcola (crontab -e de l'usuari que fa servir Docker).
+# Hora del servidor: comproveu que és Europe/Madrid (timedatectl).
+# Al crontab el caràcter % s'ha d'escriure \%.
+
+# Recollida nocturna de Classroom i Drive.
+30 2 * * * cd /opt/bitacola && docker compose exec -T app node scripts/tasca.mjs recollida >> /opt/bitacola/tasques.log 2>&1
+
+# Esborrat dels cursos que han passat el termini (la regla és a lib/esborrat.ts).
+30 3 * * * cd /opt/bitacola && docker compose exec -T app node scripts/tasca.mjs esborrat >> /opt/bitacola/tasques.log 2>&1
+
+# Còpia de la base de dades (conté dades d'alumnat: carpeta només per a l'administrador). Es guarden 30 dies.
+0 4 * * * cd /opt/bitacola && mkdir -p backups && docker compose exec -T db pg_dump -U bitacola -Fc bitacola > backups/bitacola-$(date +\%F).dump && find backups -name 'bitacola-*.dump' -mtime +30 -delete

@@ -1,0 +1,7 @@
+# Finals de línia LF al repositori: el servidor del centre és Linux
+# (scripts, Caddyfile, crontab i Dockerfile no han de portar CRLF).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary
+*.woff2 binary

@@ -1,0 +1,21 @@
+# Res de secrets, dades locals ni artefactes dins la imatge.
+.env
+.env.*
+secrets/
+certs/
+*.pem
+*.key
+vertex-sa*.json
+
+node_modules/
+.next/
+.pgdev/
+.vitest/
+.claude/
+.git/
+*.log
+*.dump
+copia-*.json
+backups/
+*.tsbuildinfo
+next-env.d.ts
