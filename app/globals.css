@@ -1948,3 +1948,252 @@ textarea.entrada {
     scroll-behavior: auto !important;
   }
 }
+
+/* ─── Actes de reunió ───────────────────────────────────────────────── */
+
+.entrada--acta {
+  min-height: 420px;
+  line-height: 1.6;
+  font-family: inherit;
+}
+
+.dades-reunio {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.dades-reunio dt {
+  color: var(--text-suau);
+}
+
+.dades-reunio dd {
+  margin: 0;
+}
+
+.etiqueta--acord-acord {
+  background: var(--contenidor-verd);
+  color: var(--sobre-verd);
+}
+
+.etiqueta--acord-tasca {
+  background: var(--contenidor-ambre);
+  color: var(--sobre-ambre);
+}
+
+.etiqueta--acord-informatiu {
+  background: var(--contenidor-blau);
+  color: var(--sobre-blau);
+}
+
+.llista-punts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.llista-punts > li {
+  flex-wrap: nowrap;
+}
+
+.fila-assistencia {
+  border: 0;
+  margin: 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--contorn);
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.comparacio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.comparacio__columna {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--contorn);
+  border-radius: var(--radi-mitja);
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.comparacio__columna h3 {
+  margin: 0 0 4px;
+}
+
+.comparacio__columna p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 4px 8px;
+  border-radius: var(--radi-petit);
+}
+
+.comparacio__canvi {
+  background: var(--superficie-2);
+}
+
+.comparacio__canvi--nou {
+  background: var(--contenidor-verd);
+  color: var(--sobre-verd);
+}
+
+details.organ > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details.organ > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.organ[open] > summary > .icona {
+  transform: rotate(180deg);
+}
+
+.membre {
+  border-top: 1px solid var(--contorn);
+  padding-top: 8px;
+}
+
+@media (max-width: 760px) {
+  .comparacio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ─── Acció tutorial ────────────────────────────────────────────────── */
+
+.xifres-tutoria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+}
+
+.xifres-tutoria > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.barres {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barres li {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(4rem, 1fr) 2.5rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+/* Les etiquetes llargues («Orientació acadèmica i professional») es parteixen en dues línies en lloc de tallar-se. */
+.barres__etiqueta {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.barres__pista {
+  height: 10px;
+  border-radius: var(--radi-ple);
+  background: var(--superficie-2);
+  overflow: hidden;
+}
+
+.barres__valor {
+  display: block;
+  height: 100%;
+  border-radius: var(--radi-ple);
+  background: var(--primari);
+}
+
+.barres__n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Menú lateral amagable (només a l'ordinador) ───────────────────── */
+
+@media (min-width: 761px) {
+  .carcassa--sense-menu {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .carcassa--sense-menu > .rail {
+    display: none;
+  }
+}
+
+/* Ben visible: un botó rodó amb fons, no una icona grisa que passa desapercebuda. */
+.boto-menu {
+  flex: none;
+  height: 40px;
+  border-radius: var(--radi-ple);
+  background: var(--superficie-2);
+  color: var(--text);
+}
+
+.boto-menu:hover {
+  background: var(--contenidor-blau);
+  color: var(--sobre-blau);
+}
+
+@media (max-width: 760px) {
+  .boto-menu {
+    display: none;
+  }
+}
+
+/* ─── Anell de cobertura (mesurador rodó d'una sola proporció) ─────── */
+
+.anell {
+  margin: 0;
+  flex: none;
+}
+
+.anell svg {
+  display: block;
+}
+
+.anell__pista {
+  stroke: var(--contenidor-blau);
+}
+
+.anell__valor {
+  stroke: var(--primari);
+}
+
+.anell__xifra {
+  fill: var(--text);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Fila de xifres amb l'anell al davant. */
+.resum-cobertura {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+}
+
+.resum-cobertura__peu {
+  display: block;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.xifra--avis {
+  color: var(--sobre-ambre);
+}

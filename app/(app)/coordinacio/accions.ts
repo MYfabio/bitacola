@@ -25,8 +25,11 @@ function avis(e: unknown): string | null {
   return null;
 }
 
+/** La configuració del centre i els rols: coordinació o admin. */
+const requerirGestio = () => requerirRol("coordinacio", "admin");
+
 export async function desaConfiguracioAccio(fd: FormData): Promise<void> {
-  const sessio = await requerirRol("coordinacio");
+  const sessio = await requerirGestio();
   try {
     await desaConfiguracio(pool(), sessio, {
       curs_actiu: text(fd, "curs_actiu"),
@@ -47,9 +50,9 @@ export async function desaConfiguracioAccio(fd: FormData): Promise<void> {
 }
 
 export async function canviaRolsAccio(fd: FormData): Promise<void> {
-  const sessio = await requerirRol("coordinacio");
+  const sessio = await requerirGestio();
   try {
-    await canviaRolsDocent(pool(), sessio, Number(text(fd, "usuari_id")), { tutor: fd.get("tutor") === "on", coordinacio: fd.get("coordinacio") === "on" });
+    await canviaRolsDocent(pool(), sessio, Number(text(fd, "usuari_id")), { docent: fd.get("docent") === "on", tutor: fd.get("tutor") === "on", coordinacio: fd.get("coordinacio") === "on" });
   } catch (e) {
     const c = avis(e);
     if (c) redirect(`${CAMI}?avis=${c}#docents`);
@@ -60,9 +63,9 @@ export async function canviaRolsAccio(fd: FormData): Promise<void> {
 }
 
 export async function afegeixDocentAccio(fd: FormData): Promise<void> {
-  const sessio = await requerirRol("coordinacio");
+  const sessio = await requerirGestio();
   try {
-    await afegeixDocent(pool(), sessio, text(fd, "correu"), text(fd, "rol") === "coordinacio" ? "coordinacio" : "tutor");
+    await afegeixDocent(pool(), sessio, text(fd, "correu"), text(fd, "rol") === "coordinacio" ? "coordinacio" : text(fd, "rol") === "docent" ? "docent" : "tutor");
   } catch (e) {
     const c = avis(e);
     if (c) redirect(`${CAMI}?avis=${c}#docents`);

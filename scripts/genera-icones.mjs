@@ -15,7 +15,7 @@ const ICONES = [
   "warning", "lock", "person", "school", "wand_stars", "task_alt", "close", "arrow_upward",
   "arrow_downward", "picture_as_pdf", "article", "visibility", "calendar_today", "flag", "help", "folder",
   "error", "fact_check", "lightbulb", "edit", "delete", "history_edu", "shield_person", "explore",
-  "check", "open_in_new", "badge", "more_vert", "event", "inventory_2", "psychology_alt", "verified_user",
+  "check", "open_in_new", "badge", "more_vert", "event", "inventory_2", "psychology_alt", "verified_user", "menu",
 ];
 
 const origen = process.argv[2];

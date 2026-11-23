@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TIPUS_ACORD } from "@/lib/actes/domini";
 import { DECISIONS, FASES_ALTRE, FASES_TR, USOS, type Decisio, type Fase, type Nivell, type TipusTreball, type Us } from "@/lib/domini";
 
 /**
@@ -40,6 +41,25 @@ export interface PropostaSessio {
   dades_personals: boolean;
   avisos: string[];
 }
+
+// ─── Actes de reunió ─────────────────────────────────────────────────────
+
+/** Revisió de redacció: només el text proposat. */
+export const esquemaRevisioActa = z.object({
+  text: z.string().describe("L'acta amb la redacció millorada, amb la mateixa informació i estructura"),
+});
+
+/** Resum per a l'arxiu del centre. Sense noms de persones. */
+export const esquemaResumActa = z.object({
+  resum_executiu: z.string().describe("Dues o tres frases, sense noms de persones"),
+  temes_principals: z.array(z.string()),
+  acords: z.array(z.object({ text: z.string(), tipus: z.enum(TIPUS_ACORD) })),
+  tasques_pendents: z.array(z.string()),
+  propera_reunio: z.object({
+    data: z.string().describe("YYYY-MM-DD"),
+    hora: z.string().nullable().describe("HH:MM, o null si l'acta no la diu"),
+  }).nullable().optional().describe("Només si l'acta diu la data de la propera reunió; si no, null"),
+});
 
 function dataValida(s: string | null, avui: string): string | null {
   if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;

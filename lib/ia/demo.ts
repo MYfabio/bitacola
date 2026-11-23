@@ -97,3 +97,60 @@ export function demoA1(document: string, fases: readonly Fase[] = FASES_TR): Sor
     avisos,
   };
 }
+
+// ─── Actes de reunió (demostració) ───────────────────────────────────────
+
+/**
+ * Revisió d'acta de demostració: arranja espais, majúscules d'inici i punts
+ * finals. No canvia cap paraula: serveix per veure com funciona la comparació.
+ */
+export function demoRevisioActa(document: string): { text: string } {
+  const linies = document.split("\n").map((l) => {
+    let net = l.replace(/[ \t]+/g, " ").replace(/\s+([,.;:])/g, "$1").trim();
+    if (!net) return "";
+    net = net.replace(/^(\d+[.)]\s*)?(\p{Ll})/u, (_t, n: string | undefined, c: string) => `${n ?? ""}${c.toUpperCase()}`);
+    // Un paràgraf llarg sense punt final el porta; els títols curts es queden com són.
+    if (net.length > 40 && !/[.!?:…»"”)]$/.test(net)) net += ".";
+    return net;
+  });
+  return { text: linies.join("\n").replace(/\n{3,}/g, "\n\n").trim() };
+}
+
+const FRASE_ACORD = /s'acorda|acordem|s'aprova|aprovem|es decideix|decidim|se acuerda|acordamos|se aprueba|se decide|decidimos/i;
+const FRASE_TASCA = /s'encarrega|s'encarregarà|caldrà|cal que|ha de |han de |preparar|enviar|se encarga|habrá que|hay que|tiene que|tienen que/i;
+const FRASE_INFORMA = /s'informa|informa que|es comunica|se informa|se comunica/i;
+
+/**
+ * Propera reunió de demostració: «propera reunió … 12/12» o «12/12/2026», amb
+ * l'hora si n'hi ha. L'any, el de la reunió (primera línia del document).
+ */
+function properaDemo(document: string): { data: string; hora: string | null } | null {
+  const any = /^Data d'aquesta reunió: (\d{4})-/.exec(document)?.[1] ?? String(new Date().getFullYear());
+  const m = /(?:propera reuni[oó]|pr[oó]xima reuni[oó]n)[^\n]*?\b(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{4}))?(?:[^\n\d]*?(\d{1,2})[:.h](\d{2}))?/i.exec(document);
+  if (!m) return null;
+  const data = `${m[3] ?? any}-${m[2]!.padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
+  return { data, hora: m[4] ? `${m[4].padStart(2, "0")}:${m[5]}` : null };
+}
+
+/** Resum de demostració: frases que parlen d'acords, encàrrecs i informacions. Sense noms (fora marcadors). */
+export function demoResumActa(document: string): { resum_executiu: string; temes_principals: string[]; acords: { text: string; tipus: "acord" | "tasca" | "informatiu" }[]; tasques_pendents: string[]; propera_reunio: { data: string; hora: string | null } | null } {
+  const propera_reunio = properaDemo(document);
+  const doc = document.replace(/^Data d'aquesta reunió: [^\n]*\n*/, "");
+  const net = (s: string) => s.replace(/\[(?:PERSONA|CORREU|TELEFON|DOCUMENT)_\d+\]/g, "una persona").replace(/\s+/g, " ").trim();
+  const temes = doc.split("\n").map((l) => /^\s*\d+[.)]\s*(.{3,120})$/.exec(l)?.[1]?.trim()).filter((x): x is string => Boolean(x)).slice(0, 8);
+  const frases = doc.replace(/^\s*\d+[.)][^\n]*$/gm, " ").split(/(?<=[.!?])\s+|\n+/).map(net).filter((f) => f.length > 15);
+  const acords: { text: string; tipus: "acord" | "tasca" | "informatiu" }[] = [];
+  const tasques: string[] = [];
+  for (const f of frases) {
+    if (FRASE_ACORD.test(f)) acords.push({ text: f, tipus: "acord" });
+    else if (FRASE_TASCA.test(f)) { acords.push({ text: f, tipus: "tasca" }); tasques.push(f); }
+    else if (FRASE_INFORMA.test(f)) acords.push({ text: f, tipus: "informatiu" });
+  }
+  return {
+    resum_executiu: frases.slice(0, 2).join(" ").slice(0, 400),
+    temes_principals: temes,
+    acords: acords.slice(0, 12),
+    tasques_pendents: tasques.slice(0, 8),
+    propera_reunio,
+  };
+}

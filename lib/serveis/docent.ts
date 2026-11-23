@@ -4,7 +4,7 @@
  */
 import { z } from "zod";
 import { IDIOMES } from "@/config/lloc";
-import { exigeix, exigeixEscriptura, potGestionarCentre, potVeureTreball, teRol } from "@/lib/auth/permisos";
+import { exigeix, exigeixEscriptura, potGestionarCentre, potGestionarUsuaris, potVeureTreball, teRol } from "@/lib/auth/permisos";
 import { editarCentre } from "@/lib/db/centres";
 import { darrerLliurament, declaracioDelTreball, fitxersDelTreball } from "@/lib/db/lliuraments";
 import { filesPanell, senseActivitat, type FilaPanell } from "@/lib/db/panell";
@@ -132,7 +132,7 @@ const EsquemaConfiguracio = z.object({
 });
 
 export async function desaConfiguracio(db: Db, a: ActorComplet, entrada: unknown): Promise<void> {
-  exigeix(potGestionarCentre(a, a.centre.id));
+  exigeix(potGestionarUsuaris(a));
   exigeixEscriptura(a);
   const r = EsquemaConfiguracio.safeParse(entrada);
   if (!r.success) throw new ErrorValidacio(Array.from(new Set(r.error.issues.map((i) => String(i.path[0])))));
@@ -142,15 +142,16 @@ export async function desaConfiguracio(db: Db, a: ActorComplet, entrada: unknown
   await registrarAccio(db, a.centre.id, a.usuari.id, "desa_configuracio");
 }
 
-/** Dona o treu els rols de tutor i coordinació a una persona del centre. */
-export async function canviaRolsDocent(db: Db, a: ActorComplet, usuariId: number, rols: { tutor: boolean; coordinacio: boolean }): Promise<void> {
-  exigeix(potGestionarCentre(a, a.centre.id));
+/** Dona o treu els rols de docent, tutor i coordinació a una persona del centre (l'admin es manté). */
+export async function canviaRolsDocent(db: Db, a: ActorComplet, usuariId: number, rols: { docent?: boolean; tutor: boolean; coordinacio: boolean }): Promise<void> {
+  exigeix(potGestionarUsuaris(a));
   exigeixEscriptura(a);
   const u = await usuariPerId(db, a.centre.id, usuariId);
   exigeix(u !== null);
-  // Ningú no es treu a si mateix la coordinació: el centre es podria quedar sense qui el gestioni.
-  if (u.id === a.usuari.id && !rols.coordinacio) throw new ErrorValidacio(["coordinacio"]);
-  const nous = new Set<Rol>(u.rols.filter((r) => r === "alumne"));
+  // Ningú no es treu a si mateix la gestió: el centre es podria quedar sense qui el gestioni.
+  if (u.id === a.usuari.id && !rols.coordinacio && !u.rols.includes("admin")) throw new ErrorValidacio(["coordinacio"]);
+  const nous = new Set<Rol>(u.rols.filter((r) => r === "alumne" || r === "admin"));
+  if (rols.docent) nous.add("docent");
   if (rols.tutor) nous.add("tutor");
   if (rols.coordinacio) nous.add("coordinacio");
   if (nous.size === 0) nous.add("alumne");
@@ -159,8 +160,8 @@ export async function canviaRolsDocent(db: Db, a: ActorComplet, usuariId: number
 }
 
 /** Afegeix un docent pel seu correu del centre (encara que no hagi entrat mai). */
-export async function afegeixDocent(db: Db, a: ActorComplet, correu: string, rol: "tutor" | "coordinacio"): Promise<Usuari> {
-  exigeix(potGestionarCentre(a, a.centre.id));
+export async function afegeixDocent(db: Db, a: ActorComplet, correu: string, rol: "docent" | "tutor" | "coordinacio"): Promise<Usuari> {
+  exigeix(potGestionarUsuaris(a));
   exigeixEscriptura(a);
   const net = normalitzaCorreu(correu);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(net) || dominiDe(net) !== a.centre.domini_google) throw new ErrorValidacio(["correu"]);

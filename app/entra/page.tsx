@@ -31,7 +31,7 @@ async function usuarisDev(): Promise<UsuariDev[]> {
   const { rows } = await pool().query<UsuariDev>(
     `SELECT u.id, u.nom, u.rols, c.nom AS centre FROM usuaris u JOIN centres c ON c.id = u.centre_id
      WHERE c.es_demo = FALSE AND u.actiu = TRUE
-     ORDER BY c.id, array_position(ARRAY['coordinacio', 'tutor', 'alumne'], u.rols[1]), u.id LIMIT 12`,
+     ORDER BY c.id, array_position(ARRAY['coordinacio', 'tutor', 'docent', 'alumne'], u.rols[1]), u.id LIMIT 12`,
   );
   return rows;
 }

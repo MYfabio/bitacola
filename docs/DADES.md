@@ -6,7 +6,7 @@ Cada dada personal té una finalitat i un termini. Aquesta taula s'ha de revisar
 | --- | --- | --- | --- |
 | Nom i correu del centre | `usuaris` | Entrar amb el compte de Google del centre i saber de qui és cada treball | Mentre la persona és al centre |
 | Identificador de Google (`sub`) | `usuaris.google_sub` | Reconèixer el compte encara que canviï el correu | Igual que l'usuari |
-| Rols (alumne, tutor, coordinació) | `usuaris.rols` | Decidir què pot veure cadascú | Igual que l'usuari |
+| Rols (alumne, docent, tutor, coordinació) | `usuaris.rols` | Decidir què pot veure cadascú | Igual que l'usuari |
 | Tipus de treball i data de la tasca | `grups.tipus`, `grups.data_lliurament`, `treballs.tipus` | Fases, dates i qui ho veu (la coordinació només veu els TR) | Igual que el treball |
 | Sessió oberta (només el hash) | `sessions` | Mantenir la sessió 12 hores | 12 hores; es neteja a cada recollida |
 | Acceptació de la benvinguda | `acceptacions` | Constància que l'alumne sap què llegeix Bitàcola i qui ho veu | Igual que l'usuari |
@@ -17,6 +17,17 @@ Cada dada personal té una finalitat i un termini. Aquesta taula s'ha de revisar
 | Token de lectura de Google del tutor (xifrat) | `connexions_google` | Llegir Classroom i Drive en nom del tutor | Fins que desconnecta o caduca |
 | Traça de cada crida d'IA (versió, model, tokens, hora, hash) | `analisis`, `quota_ia` | Traçabilitat i cupo. **Sense contingut** | Termini del centre |
 | Qui consulta, exporta o signa (només identificadors) | `registre_accions` | Auditoria d'accessos sensibles | Termini del centre |
+| Òrgans (departaments, equips docents…) i qui en forma part | `organs`, `membres_organ` | Saber qui convoca, redacta i veu cada acta | Mentre el centre els mantingui |
+| Convocatòria: data, hora, lloc, ordre del dia i comentaris | `reunions` | Arxiu de reunions del centre | Arxiu institucional (no s'esborra amb el curs) |
+| Recomptes d'assistència (mai noms) | `reunions.num_*` | Arxiu de reunions | Igual que la convocatòria |
+| Resum de l'acta validat, **sense noms** (es comprova amb A0 abans de desar) | `reunions.resum` | Arxiu consultable d'acords | Igual que la convocatòria |
+| Enllaç al document de l'acta al Drive | `reunions.drive_url` | Obrir l'acta completa | Igual que la convocatòria |
+| Identificador de l'esdeveniment de Calendar i quan es va enviar la invitació | `reunions.calendar_event_id`, `reunions.invitacio_enviada_a` | Actualitzar o anul·lar la invitació | Igual que la convocatòria |
+| Grups de tutoria i el seu alumnat (llista de Classroom) | `grups_tutoria`, `alumnes_tutoria` | Saber de quins alumnes és tutor cada docent | Termini del centre després de tancar el curs |
+| Entrevistes de tutoria: data, canal, amb qui (alumne, pare, mare, empresa, altres), motius i acords marcats (codis tancats). **Cap text** | `entrevistes` | Context per al tutor (darrera entrevista, acords) i cobertura agregada per etapa | Termini del centre després de tancar el curs |
+| Enllaç al document FML_02 de cada alumne | `documents_tutoria` | Obrir el document i afegir-hi les entrevistes noves | Mentre l'alumne és al centre |
+| Token del compte de Drive de Bitàcola (xifrat) | `compte_drive_actes` | Desar les actes a les carpetes que el centre comparteix amb aquest compte i llegir la fulla d'usuaris | Fins que la coordinació el desconnecta |
+| Identificador i nom de la fulla d'usuaris, i quan es va aplicar | `centres.full_usuaris_*` | Saber quina fulla llegir | Fins que es desenllaça |
 
 ## Esborrat automàtic
 
@@ -27,6 +38,33 @@ Un curs «2026-2027» es considera tancat el 31 d'agost del 2027. Passats els me
 - L'alumne: els seus treballs (el TR i qualsevol altre que el docent hagi connectat).
 - El tutor o docent: els treballs dels seus grups.
 - La coordinació: només els treballs de recerca del centre. Els altres treballs d'aula (projectes, memòries, assajos) no surten a l'estat del curs, ni a l'Excel, ni es poden obrir per adreça (`lib/auth/permisos.ts`, amb tests).
+
+## Actes de reunió
+
+- L'acta completa (text, noms d'assistents, excusats i convidats, secretari) **no es desa a Bitàcola**: es genera el Word i va directament a la carpeta de l'òrgan al Drive del centre, amb el compte propi de Bitàcola. Qui la pot obrir ho decideixen els permisos de la carpeta.
+- Mentre es redacta, el text només viu a la pestanya del navegador (`sessionStorage`) i s'esborra en publicar l'acta o en tancar la pestanya.
+- Abans d'enviar el text a la IA (revisió i resum), A0 en treu els noms complets de les persones del centre que Bitàcola coneix, els correus, els telèfons i els DNI/NIE. Els noms de pila sols no es poden treure: la pantalla ho avisa.
+- El resum que queda a l'arxiu no pot portar noms: el servidor el rebutja si n'hi troba.
+- En convocar, si qui convoca ho marca, el compte de Bitàcola crea l'esdeveniment al seu calendari i hi convida els correus dels membres de l'òrgan (Google els envia la invitació). Els correus no es desen enlloc més: es llegeixen dels membres en aquell moment.
+- Si l'acta diu la data de la propera reunió, queda al resum (només data i hora) per poder-la convocar amb un clic.
+- Les actes són arxiu institucional del professorat: no entren a l'esborrat automàtic dels treballs de l'alumnat.
+- Veuen les actes: els membres de cada òrgan (convocatòries i actes publicades), el cap (també les desades sense publicar) i la coordinació (totes). L'alumnat mai.
+
+## Fulla d'usuaris
+
+- La coordinació o l'admin enllacen una fulla de càlcul del Drive del centre amb el professorat (correu, nom, departament i rols) i, si volen, l'alumnat (correu, nom, grup). Bitàcola la llegeix amb el seu compte propi només quan algú prem «Revisa els canvis» o «Aplica els canvis»; no en guarda cap còpia.
+- De cada persona, Bitàcola només desa el que ja desava: nom, correu i rols, i els membres dels departaments (òrgans de les actes). El càrrec, l'especialitat i el grup de la fulla no es desen.
+- Res no s'aplica sense confirmació. Qui ja no surt al professorat deixa d'entrar (es desactiva), però no se n'esborra res; l'alumnat només s'afegeix.
+- Queda registrat (només identificadors i el nombre de canvis) qui enllaça la fulla i qui l'aplica.
+- L'admin gestiona usuaris i configuració però no veu els treballs; la direcció entra amb el rol de coordinació.
+
+## Acció tutorial (FML_02)
+
+- El que escriu el tutor (informació rellevant i acords lliures) **no es desa a Bitàcola**: va al document FML_02 de l'alumne, a la carpeta de tutoria del Drive del centre (una carpeta per alumne, que el segueix d'un curs a l'altre). Cada entrevista s'hi afegeix al final.
+- Les entrevistes d'un alumne només les veu el tutor del seu grup de tutoria. La coordinació només en veu xifres per etapa, i només si l'etapa té almenys 3 grups (protecció del professorat). L'alumnat no hi entra.
+- Si el tutor demana ajuda a la IA per redactar, A0 treu abans el nom de l'alumne, els noms complets del centre, correus i telèfons. Els noms dels familiars no els coneix: la pantalla demana escriure «el pare», «la mare» i no posar-hi dades de salut.
+- Queda registrat (només identificadors) quan un tutor consulta el context d'un alumne i quan desa una entrevista.
+- El camp «actitud familiar» de la proposta original **no s'ha implementat**: és una valoració de la família que no consta a la plantilla oficial. Cal decidir-ho amb el centre abans d'afegir-lo.
 
 ## El que no es guarda
 

@@ -38,6 +38,27 @@ const NOM_TIPUS: Record<TipusTreball, string> = {
   altre: "treball llarg d'aula (projecte, memòria, assaig o similar)",
 };
 
+/**
+ * Agents de les actes de reunió (22-11-2026). Tenen el seu bloc comú: el de
+ * l'alumnat parla de treballs i d'alumnes, i aquí el material és una acta del professorat.
+ */
+export const VERSIO_COMU_ACTES = "actes-comu.v1";
+
+export function promptActa(agent: "revisio" | "resum"): PromptAgent {
+  // acta-resum.v2 (22-11-2026): també la propera reunió, per convocar-la amb un clic.
+  const fitxer = agent === "revisio" ? "acta-revisio.v1" : "acta-resum.v2";
+  return {
+    agent: agent === "revisio" ? "ACTA_REVISIO" : "ACTA_RESUM",
+    versio: `${VERSIO_COMU_ACTES}+${fitxer}`,
+    sistema: `${llegeix(`${VERSIO_COMU_ACTES}.txt`)}\n\n${llegeix(`${fitxer}.txt`)}`,
+  };
+}
+
+/** Redacció de la informació rellevant d'una entrevista de tutoria (22-11-2026). Té les seves pròpies normes. */
+export function promptTutoria(): PromptAgent {
+  return { agent: "TUTORIA_REDACCIO", versio: "tutoria-redaccio.v1", sistema: llegeix("tutoria-redaccio.v1.txt") };
+}
+
 export function promptA1(tipus: TipusTreball): PromptAgent {
   const a1 = llegeix("a1.v2.txt").replace("{{TIPUS}}", NOM_TIPUS[tipus]).replace("{{FASES}}", fasesDe(tipus).join(", "));
   return { agent: "A1", versio: `${VERSIO_COMU}+a1.v2`, sistema: `${llegeix("comu.v2.txt")}\n\n${a1}` };

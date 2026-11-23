@@ -62,6 +62,8 @@ export async function requerirRol(...rols: Rol[]): Promise<Sessio> {
 export function camiInicial(rols: Rol[]): string {
   if (rols.includes("tutor")) return "/tutor";
   if (rols.includes("coordinacio")) return "/coordinacio";
+  if (rols.includes("docent")) return "/actes";
+  if (rols.includes("admin")) return "/coordinacio/usuaris";
   return "/alumne";
 }
 

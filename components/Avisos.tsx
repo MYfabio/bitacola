@@ -18,6 +18,23 @@ const OK: Record<string, Clau> = {
   grup_esborrat: "ok.grup_esborrat",
   rols: "ok.rols",
   docent: "ok.docent",
+  organ: "ok.organ",
+  organ_esborrat: "ok.organ_esborrat",
+  membre: "ok.membre",
+  membre_tret: "ok.membre_tret",
+  drive_connectat: "ok.drive_connectat",
+  drive_desconnectat: "ok.drive_desconnectat",
+  convocada: "ok.convocada",
+  anullada: "ok.anullada",
+  publicada: "ok.publicada",
+  convocada_invitacio: "ok.convocada_invitacio",
+  anullada_invitacio: "ok.anullada_invitacio",
+  grup_tutoria: "ok.grup_tutoria",
+  grup_tutoria_llegit: "ok.grup_tutoria_llegit",
+  carpeta_tutoria: "ok.carpeta_tutoria",
+  full_enllacada: "ok.full_enllacada",
+  full_desenllacada: "ok.full_desenllacada",
+  full_aplicada: "ok.full_aplicada",
 };
 
 /** Avisos que arriben per `?avis=` o `?error=`: sempre en to informatiu, mai vermell si no és un error del sistema. */
@@ -39,6 +56,32 @@ const AVIS: Record<string, Clau> = {
   invalid_grant: "avis.google_caducada",
   servei: "avis.google",
   no_trobat: "avis.google",
+  nom_ocupat: "avis.nom_ocupat",
+  carpeta: "avis.carpeta",
+  carpeta_sense_acces: "avis.carpeta_sense_acces",
+  reunions: "avis.organ_amb_reunions",
+  hora: "avis.hora",
+  ordre_dia: "avis.ordre_dia",
+  estat_reunio: "avis.estat_reunio",
+  drive_caducat: "acta.drive.caducat",
+  drive_carpeta: "acta.drive.carpeta",
+  drive_error: "acta.drive.error",
+  compte_domini: "avis.compte_domini",
+  compte_personal: "avis.compte_personal",
+  compte_esperat: "avis.compte_esperat",
+  grup_amb_entrevistes: "avis.grup_amb_entrevistes",
+  invitacio_error: "avis.invitacio_error",
+  sense_calendar: "avis.sense_calendar",
+  anullacio_error: "avis.anullacio_error",
+  full_enllac: "avis.full_enllac",
+  full_format: "avis.full_format",
+  full_sense_acces: "avis.full_sense_acces",
+  full_sense_compte: "avis.full_sense_compte",
+  full_sense_full: "avis.full_sense_full",
+  full_sense_professorat: "avis.full_sense_professorat",
+  full_sense_columnes: "avis.full_sense_columnes",
+  full_massa_files: "avis.full_massa_files",
+  full_canviada: "avis.full_canviada",
 };
 
 type ParamsAvis = { ok?: string; avis?: string; error?: string; alumnes?: string; fora?: string; fitxers?: string; congelats?: string };
@@ -51,6 +94,10 @@ function enter(v: string | undefined): number | null {
 /** Missatge d'una lectura de Classroom amb els recomptes: quants alumnes, fitxers i còpies. */
 function missatgeRecollida(params: ParamsAvis, t: T): string | null {
   const alumnes = enter(params.alumnes);
+  if (alumnes !== null && (params.ok === "grup_tutoria" || params.ok === "grup_tutoria_llegit")) {
+    const fora = enter(params.fora) ?? 0;
+    return [t("ok.grup_tutoria_detall", { alumnes }), ...(fora > 0 ? [t("ok.fora_domini", { n: fora })] : [])].join(" ");
+  }
   if (alumnes === null || (params.ok !== "importat" && params.ok !== "actualitzat")) return null;
   const parts = [t(params.ok === "importat" ? "ok.importat_detall" : "ok.actualitzat_detall", { alumnes, fitxers: enter(params.fitxers) ?? 0 })];
   const congelats = enter(params.congelats) ?? 0;

@@ -6,7 +6,8 @@ import { signar, verificar } from "@/lib/xifrat";
 export const GALETA_OAUTH = "bitacola_oauth";
 
 export interface EstatOAuth {
-  tipus: "entrada" | "recollida";
+  /** entrada: inici de sessió; recollida: Classroom i Drive del tutor; actes: compte de Drive de Bitàcola. */
+  tipus: "entrada" | "recollida" | "actes";
   state: string;
   verifier: string;
   /** Per a la recollida: usuari que ha iniciat el flux. */

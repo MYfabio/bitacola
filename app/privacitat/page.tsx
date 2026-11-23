@@ -17,6 +17,8 @@ const APARTATS_INICI: { titol: Clau; text: Clau }[] = [
 ];
 
 const APARTATS_FINAL: { titol: Clau; text: Clau }[] = [
+  { titol: "privacitat.actes.titol", text: "privacitat.actes.text" },
+  { titol: "privacitat.tutoria.titol", text: "privacitat.tutoria.text" },
   { titol: "privacitat.terminis.titol", text: "privacitat.terminis.text" },
   { titol: "privacitat.drets.titol", text: "privacitat.drets.text" },
 ];

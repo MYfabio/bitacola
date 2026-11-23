@@ -19,7 +19,7 @@ export function Navegacio({ elements, etiqueta }: { elements: ElementNav[]; etiq
     .filter((e) => cami === e.href || cami.startsWith(`${e.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav className="rail" aria-label={etiqueta}>
+    <nav id="navegacio" className="rail" aria-label={etiqueta}>
       {elements.map((e) => (
         <Fragment key={e.href}>
           {e.grup ? <div className="rail__grup">{e.grup}</div> : null}

@@ -31,11 +31,14 @@ Un alumne pot tenir el TR i diversos treballs més; a «El meu treball» tria qu
 | --- | --- |
 | Alumne | Benvinguda, El meu treball (amb selector si en té més d'un), Registre d'ús de la IA (amb A1 i confirmació), Lliurament i declaració final |
 | Tutor | Panell amb una taula per grup, fitxa de l'alumne, connexió amb Classroom i Drive (amb el tipus de treball), Excel per grups, informe en PDF i Word |
-| Coordinació | Estat dels TR del curs, configuració del centre (dates del TR), tutors i rols, Excel per grups |
+| Coordinació | Estat dels TR del curs, configuració del centre (dates del TR), tutors i rols, Excel per grups, òrgans i compte de Drive de les actes |
+| Tutor (acció tutorial) | Grups de tutoria importats de Classroom, registre d'entrevistes FML_02 (amb IA opcional per redactar) que s'afegeixen al document de cada alumne al Drive |
+| Coordinació (acció tutorial) | Cobertura per etapa (mai per tutor) i carpeta de tutoria del Drive |
+| Professorat (docent, tutor, coordinació) | Actes de reunió: convocatòria, assistent en sis passos (ordre del dia, assistència, redacció, revisió amb IA, resum amb IA, desar al Drive) i arxiu |
 
 També: entrada amb Google limitada al domini del centre, català i castellà, demo pública de només lectura i accés de desenvolupament.
 
-**No hi és encara:** assistent integrat (fase 2), revisió assistida A2-A7 amb corba, desglossament i punts per aclarir (fase 3, pensada per al TR), valoració signada, notificacions i dades agregades (fase 4).
+**No hi és encara:** punts d'ordre del dia que la coordinació porta a diverses reunions (actes), històric plurianual de tutoria, assistent integrat (fase 2), revisió assistida A2-A7 amb corba, desglossament i punts per aclarir (fase 3, pensada per al TR), valoració signada, notificacions i dades agregades (fase 4).
 
 **Desplegament:** preparat per a un servidor del centre amb Docker (Postgres, app i Caddy) i Vertex AI. Pas a pas (en castellà) a [docs/IMPLANTACION-SERVIDOR.md](docs/IMPLANTACION-SERVIDOR.md).
 
@@ -83,6 +86,7 @@ Només els noms; els valors reals viuen al `.env` del servidor o al teu `.env.lo
 | `TOKEN_ENCRYPTION_KEY` | Xifratge dels tokens de Google i de les còpies dels lliuraments (32 bytes en base64) |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Client OAuth intern del centre |
 | `COORDINACIO_EMAILS` | Correus que entren directament com a coordinació (només puja de rol) |
+| `ACTES_COMPTE_DRIVE` | Opcional: correu del compte propi de Bitàcola per a les actes (p. ex. `bitacola@domini`). Si hi és, només s'accepta aquest compte |
 | `IA_PROVIDER` | `vertex`, `anthropic` o `demo`. En producció és obligatòria |
 | `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, `GOOGLE_APPLICATION_CREDENTIALS` | Vertex AI: projecte, regió de la UE (per defecte `europe-west1`; mai `global`) i fitxer del compte de servei |
 | `ANTHROPIC_API_KEY` | API d'Anthropic, si `IA_PROVIDER=anthropic` |
@@ -127,6 +131,18 @@ Bitàcola s'instal·la com a aplicació **interna** del Google Workspace de cada
 > Els noms dels menús de Google canvien sovint; si no coincideixen exactament, busca l'equivalent.
 >
 > Al servidor del centre, substitueix `bitacola.aulaia.cat` pel subdomini del centre. Vertex AI (compte de servei) es configura al mateix projecte: [docs/IMPLANTACION-SERVIDOR.md](docs/IMPLANTACION-SERVIDOR.md).
+
+### Actes: compte propi de Bitàcola al Drive
+
+Les actes es desen al Drive del centre amb un compte propi de Bitàcola, no amb el de cap docent:
+
+1. Crea un compte del Workspace per a Bitàcola (per exemple, `bitacola@domini-del-centre`).
+2. Crea una unitat compartida «Actes» amb una carpeta per a cada departament o equip.
+3. Comparteix aquestes carpetes amb el compte de Bitàcola amb el rol **Col·laborador** (pot crear i editar, no esborrar ni moure).
+4. Activa **Google Calendar API** al projecte i afegeix a la pantalla de consentiment els permisos `https://www.googleapis.com/auth/drive` i `https://www.googleapis.com/auth/calendar.events`. Els demana només aquest compte: com que només té accés a les carpetes compartides, no veu res més; Calendar serveix per enviar les convocatòries des del seu calendari als membres de cada òrgan (si no s'accepta, Drive funciona igualment i no s'envien invitacions).
+5. A Bitàcola, la coordinació va a «Òrgans i Drive», prem «Connecta el compte de Bitàcola» i entra **amb aquest compte**. El callback rebutja el compte de qui el connecta i els d'altres dominis.
+
+No cal cap URI de redirecció nova: torna per `/api/google/callback`.
 
 **Límit actual:** hi ha un sol client OAuth per instal·lació (variables d'entorn), suficient per al pilot amb un centre. Per obrir-la a més centres caldrà desar un client per centre.
 

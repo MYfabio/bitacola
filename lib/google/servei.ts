@@ -4,7 +4,7 @@ import { marcarCaducada, marcarUs, tokenXifratDe } from "@/lib/db/connexions";
 import { marcarRecollida } from "@/lib/db/treballs";
 import type { Db, Grup } from "@/lib/db/tipus";
 import { desxifrar } from "@/lib/xifrat";
-import { darreraRevisio, ErrorGoogle, llegirTasca, llistarAlumnes, llistarCursos, llistarLliuraments, llistarTasques, metadadesFitxer, textFitxer, type CursClassroom, type TascaClassroom } from "./api";
+import { darreraRevisio, ErrorGoogle, llegirTasca, llistarAlumnes, llistarCursos, llistarLliuraments, llistarTasques, metadadesFitxer, textFitxer, type AlumneClassroom, type CursClassroom, type TascaClassroom } from "./api";
 import { recullGrup, type ClientRecollida, type ResumRecollida } from "./recollida";
 
 /** Access token nou a partir del refresh token xifrat del tutor. No es desa mai. */
@@ -31,6 +31,11 @@ export async function cursosDelTutor(db: Db, centreId: number, usuariId: number)
 
 export async function tasquesDelCurs(db: Db, centreId: number, usuariId: number, cursId: string): Promise<TascaClassroom[]> {
   return llistarTasques(fetch, await accessTokenDe(db, centreId, usuariId), cursId);
+}
+
+/** Llista de classe d'un curs de Classroom (grups de tutoria), amb el token de lectura del tutor. */
+export async function alumnesDelCurs(db: Db, centreId: number, usuariId: number, cursId: string): Promise<AlumneClassroom[]> {
+  return llistarAlumnes(fetch, await accessTokenDe(db, centreId, usuariId), cursId);
 }
 
 /** Client de recollida amb les API reals de Google (només lectura). */

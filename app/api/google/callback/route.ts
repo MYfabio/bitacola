@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { urlLloc } from "@/config/lloc";
+import { completaConnexioActes } from "@/lib/auth/compte-actes";
 import { bescanviarCodi, correuDelToken, redirectUri, revocarToken, scopesQueFalten } from "@/lib/auth/google";
 import { esborrarEstat, GALETA_OAUTH, llegirEstat } from "@/lib/auth/oauth-galeta";
 import { getSessio } from "@/lib/auth/sessio";
@@ -25,8 +26,11 @@ function tornar(codi?: string) {
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const sessio = await getSessio();
-  if (!sessio || !sessio.usuari.rols.includes("tutor") || sessio.centre.es_demo) return NextResponse.redirect(`${urlLloc()}/entra`);
   const jar = await cookies();
+  // El mateix punt de retorn serveix per connectar el compte de Drive de les actes (coordinació).
+  const estatActes = llegirEstat(jar.get(GALETA_OAUTH)?.value, "actes", url.searchParams.get("state"));
+  if (estatActes) return completaConnexioActes(sessio, estatActes, url.searchParams.get("code"));
+  if (!sessio || !sessio.usuari.rols.includes("tutor") || sessio.centre.es_demo) return NextResponse.redirect(`${urlLloc()}/entra`);
   const estat = llegirEstat(jar.get(GALETA_OAUTH)?.value, "recollida", url.searchParams.get("state"));
   if (!estat || estat.uid !== sessio.usuari.id) return tornar("estat");
   const code = url.searchParams.get("code");

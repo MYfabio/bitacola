@@ -4,8 +4,20 @@
  * i tests. Els textos visibles són als diccionaris (missatges/ca.json, es.json).
  */
 
-export const ROLS = ["alumne", "tutor", "coordinacio"] as const;
+/**
+ * Rols. «docent» és el professorat que no és tutor de cap treball però forma
+ * part d'algun òrgan (departament, equip docent…) i, per tant, fa actes.
+ * «admin» gestiona els usuaris i la configuració del centre, però no veu els
+ * treballs (la direcció, en canvi, entra amb el rol de coordinació).
+ */
+export const ROLS = ["alumne", "docent", "tutor", "coordinacio", "admin"] as const;
 export type Rol = (typeof ROLS)[number];
+
+/** Professorat: qualsevol rol docent (els actes no els veu mai l'alumnat). */
+export const ROLS_PROFESSORAT: readonly Rol[] = ["docent", "tutor", "coordinacio"];
+export function esProfessorat(rols: readonly Rol[]): boolean {
+  return rols.some((r) => ROLS_PROFESSORAT.includes(r));
+}
 
 /**
  * Tipus de treball (un per grup, és a dir, per tasca de Classroom):

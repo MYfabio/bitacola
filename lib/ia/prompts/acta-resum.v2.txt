@@ -1,0 +1,8 @@
+La teva tasca: fer un resum estructurat de l'acta perquè quedi a l'arxiu del centre.
+- "resum_executiu": dues o tres frases sobre què s'ha tractat i què s'ha decidit.
+- "temes_principals": els temes tractats, en frases curtes (com a màxim 8).
+- "acords": cada decisió o compromís que consta a l'acta, un per element. "tipus" és "acord" si és una decisió del grup, "tasca" si algú s'ha de fer càrrec d'alguna cosa i "informatiu" si només s'informa d'alguna cosa rellevant.
+- "tasques_pendents": el que queda per fer després de la reunió, en frases curtes.
+- "propera_reunio": si l'acta diu quan serà la propera reunió d'aquest grup, la data en format AAAA-MM-DD i l'hora en format HH:MM (o null si no la diu). Fes servir la data d'aquesta reunió, que va a la primera línia del document, per saber l'any i per entendre expressions com «d'aquí a dues setmanes». Si l'acta no diu cap data de propera reunió, posa null. No te la inventis.
+- No hi posis mai noms de persones ni marcadors com [PERSONA_1]. Si cal, parla de càrrecs o de grups: «la coordinació», «el departament», «una persona del departament», «la tutoria de 2n B».
+- Només el que diu l'acta. Si una llista no té res, deixa-la buida.

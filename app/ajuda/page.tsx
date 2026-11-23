@@ -9,7 +9,7 @@ import { titolPagina } from "@/lib/i18n/servidor";
 export const generateMetadata = titolPagina("ajuda.titol");
 
 interface Seccio {
-  id: "coordinacio" | "tutor" | "alumne" | "google";
+  id: "coordinacio" | "tutor" | "alumne" | "actes" | "google";
   icona: NomIcona;
   titol: Clau;
   intro: Clau;
@@ -29,6 +29,10 @@ const SECCIONS: Seccio[] = [
   {
     id: "alumne", icona: "school", titol: "ajuda.alumne.titol", intro: "ajuda.alumne.intro", rol: "alumne",
     passos: ["ajuda.alumne.1", "ajuda.alumne.2", "ajuda.alumne.3", "ajuda.alumne.4", "ajuda.alumne.5", "ajuda.alumne.6", "ajuda.alumne.7"],
+  },
+  {
+    id: "actes", icona: "history_edu", titol: "ajuda.actes.titol", intro: "ajuda.actes.intro", rol: "docent",
+    passos: ["ajuda.actes.1", "ajuda.actes.2", "ajuda.actes.3", "ajuda.actes.4", "ajuda.actes.5", "ajuda.actes.6"],
   },
   {
     id: "google", icona: "shield_person", titol: "ajuda.google.titol", intro: "ajuda.google.intro",
@@ -87,6 +91,15 @@ export default async function Ajuda() {
                 {s.passos.map((c) => <li key={c}>{t(c)}</li>)}
               </ol>
               {s.id === "tutor" ? <p className="avis"><Icona nom="info" /><span>{t("ajuda.tutor.tipus")}</span></p> : null}
+              {s.id === "actes" ? (
+                <div className="ajuda__requadre pila pila--estreta">
+                  <h3>{t("ajuda.actes.drive.titol")}</h3>
+                  <ol>
+                    {(["ajuda.actes.drive.1", "ajuda.actes.drive.2", "ajuda.actes.drive.3", "ajuda.actes.drive.4"] as const).map((c) => <li key={c}>{t(c)}</li>)}
+                  </ol>
+                  <p>{t("ajuda.actes.dades")}</p>
+                </div>
+              ) : null}
               {s.id === "tutor" ? (
                 <div className="ajuda__requadre pila pila--estreta">
                   <h3>{t("ajuda.tutor.carpeta.titol")}</h3>

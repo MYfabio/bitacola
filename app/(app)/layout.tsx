@@ -1,10 +1,14 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { BotoMenu } from "@/components/BotoMenu";
 import { Icona } from "@/components/Icona";
 import { Marca } from "@/components/Marca";
 import { Navegacio, type ElementNav } from "@/components/Navegacio";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { camiInicial, requerirSessio } from "@/lib/auth/sessio";
+import { esProfessorat } from "@/lib/domini";
+import { GALETA_MENU } from "@/lib/menu";
 import { creaT } from "@/lib/i18n";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -27,22 +31,40 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
   if (rols.includes("tutor")) {
     elements.push(
       { href: "/tutor", etiqueta: t("nav.panell"), icona: "group", grup: mesDUnRol ? t("rol.tutor") : undefined },
+      { href: "/tutor/tutoria", etiqueta: t("nav.tutoria"), icona: "chat" },
       { href: "/tutor/connexio", etiqueta: t("nav.connexio"), icona: "link" },
     );
   }
   if (rols.includes("coordinacio")) {
     elements.push(
       { href: "/coordinacio", etiqueta: t("nav.curs"), icona: "monitoring", grup: mesDUnRol ? t("rol.coordinacio") : undefined },
-      { href: "/coordinacio/configuracio", etiqueta: t("nav.configuracio"), icona: "settings" },
+      { href: "/coordinacio/tutoria", etiqueta: t("nav.accio_tutorial"), icona: "table_chart" },
     );
+  }
+  // Actes de reunió: tot el professorat (mai l'alumnat).
+  if (esProfessorat(rols)) {
+    elements.push({ href: "/actes", etiqueta: t("nav.actes"), icona: "history_edu", grup: elements.length > 0 ? t("nav.grup_actes") : undefined });
+  }
+  // La configuració (del centre, dels usuaris i dels òrgans de les actes), sempre al final.
+  if (rols.includes("coordinacio") || rols.includes("admin")) {
+    elements.push(
+      { href: "/coordinacio/configuracio", etiqueta: t("nav.centre"), icona: "settings", grup: elements.length > 0 ? t("nav.grup_config") : undefined },
+      { href: "/coordinacio/usuaris", etiqueta: t("nav.usuaris"), icona: "person" },
+    );
+  }
+  if (rols.includes("coordinacio")) {
+    elements.push({ href: "/actes/organs", etiqueta: t("nav.organs"), icona: "inventory_2" });
   }
 
   const nom = sessio.usuari.nom || sessio.usuari.correu;
+  // El menú lateral amagat (preferència de l'ordinador, en una galeta).
+  const menuAmagat = (await cookies()).get(GALETA_MENU)?.value === "amagat";
   // L'ajuda s'obre directament a la part del rol principal.
-  const ajudaDe = rols.includes("tutor") ? "tutor" : rols.includes("coordinacio") ? "coordinacio" : "alumne";
+  const ajudaDe = rols.includes("tutor") ? "tutor" : rols.includes("coordinacio") || rols.includes("admin") ? "coordinacio" : rols.includes("docent") ? "actes" : "alumne";
   return (
     <>
       <header className="barra">
+        <BotoMenu amagatInicial={menuAmagat} />
         <Marca href={camiInicial(rols)} />
         <span className="barra__centre">{sessio.centre.nom}</span>
         <span className="barra__espai" />
@@ -66,7 +88,7 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
           </div>
         </details>
       </header>
-      <div className="carcassa">
+      <div id="carcassa" className={`carcassa${menuAmagat ? " carcassa--sense-menu" : ""}`}>
         <Navegacio elements={elements} etiqueta={t("nav.etiqueta")} />
         <main id="contingut" className="principal">{children}</main>
       </div>

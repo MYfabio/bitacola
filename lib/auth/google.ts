@@ -35,6 +35,26 @@ export const SCOPES_RECOLLIDA = [
 export const SCOPES_PETICIO_RECOLLIDA = ["openid", "email", ...SCOPES_RECOLLIDA];
 
 /**
+ * Compte propi de Bitàcola per a les actes (p. ex. bitacola@domini-del-centre).
+ * Demana Drive sencer perquè ha d'escriure a carpetes que no ha creat ell, però
+ * aquest compte només veu les carpetes que el centre li comparteix. No és mai
+ * el compte d'una persona: el callback ho comprova.
+ */
+export const SCOPE_DRIVE_ACTES = "https://www.googleapis.com/auth/drive";
+/** Convocatòries: crear els esdeveniments al calendari del compte de Bitàcola i convidar-hi els membres. */
+export const SCOPE_CALENDAR_ACTES = "https://www.googleapis.com/auth/calendar.events";
+export const SCOPES_PETICIO_ACTES = ["openid", "email", SCOPE_DRIVE_ACTES, SCOPE_CALENDAR_ACTES];
+
+/** Calendar és opcional: si l'administrador no l'ha autoritzat, Drive funciona igualment. */
+export function teScopeCalendar(concedits: string | null | undefined): boolean {
+  return (concedits ?? "").split(/\s+/).includes(SCOPE_CALENDAR_ACTES);
+}
+
+export function teScopeActes(concedits: string | undefined): boolean {
+  return (concedits ?? "").split(/\s+/).includes(SCOPE_DRIVE_ACTES);
+}
+
+/**
  * Google retorna alguns permisos amb el nom antic, que és equivalent. Per
  * exemple, en demanar `classroom.coursework.students.readonly` concedeix
  * `classroom.student-submissions.students.readonly`.
@@ -81,6 +101,8 @@ export interface OpcionsAutoritzacio {
   challenge: string;
   /** Connexió de recollida: refresh token i consentiment explícit. */
   offline?: boolean;
+  /** Mostra sempre el selector de comptes (per triar el compte de Bitàcola i no el propi). */
+  triaCompte?: boolean;
   loginHint?: string;
 }
 
@@ -95,7 +117,7 @@ export function urlAutoritzacio(o: OpcionsAutoritzacio): string {
   u.searchParams.set("code_challenge_method", "S256");
   if (o.offline) {
     u.searchParams.set("access_type", "offline");
-    u.searchParams.set("prompt", "consent");
+    u.searchParams.set("prompt", o.triaCompte ? "select_account consent" : "consent");
   } else {
     u.searchParams.set("prompt", "select_account");
   }

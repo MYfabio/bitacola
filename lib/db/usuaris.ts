@@ -57,10 +57,10 @@ export async function canviarIdioma(db: Db, usuariId: number, idioma: Idioma): P
   await db.query(`UPDATE usuaris SET idioma = $2 WHERE id = $1`, [usuariId, idioma]);
 }
 
-/** Docents del centre (tutors i coordinació), per a la pantalla de configuració. */
+/** Professorat del centre (docents, tutors, coordinació i admin), per a la pantalla de configuració. */
 export async function docentsDelCentre(db: Db, centreId: number): Promise<Usuari[]> {
   const { rows } = await db.query<Usuari>(
-    `SELECT ${COLS} FROM usuaris WHERE centre_id = $1 AND (rols && ARRAY['tutor', 'coordinacio']) ORDER BY nom, correu`,
+    `SELECT ${COLS} FROM usuaris WHERE centre_id = $1 AND (rols && ARRAY['docent', 'tutor', 'coordinacio', 'admin']) ORDER BY nom, correu`,
     [centreId],
   );
   return rows;

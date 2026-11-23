@@ -56,6 +56,58 @@ export function potGestionarCentre(a: Actor, centreId: number): boolean {
   return mateixCentre(a, centreId) && teRol(a, "coordinacio");
 }
 
+/**
+ * Configura el centre i gestiona qui hi entra i amb quin rol: la coordinació
+ * o l'admin. L'admin no veu els treballs (això és potGestionarCentre).
+ */
+export function potGestionarUsuaris(a: Actor): boolean {
+  return mateixCentre(a, a.centre.id) && (teRol(a, "coordinacio") || teRol(a, "admin"));
+}
+
+// ─── Actes ───────────────────────────────────────────────────────────────
+//  - només el professorat (docent, tutor o coordinació) hi entra; l'alumnat mai;
+//  - la coordinació configura els òrgans i veu i redacta totes les actes del centre;
+//  - el cap d'un òrgan convoca i redacta les seves actes;
+//  - els membres veuen les convocatòries i les actes publicades del seu òrgan.
+
+interface MembresiaMinima {
+  organ_id: number;
+  rol: "cap" | "membre";
+}
+
+export function esDelProfessorat(a: Actor): boolean {
+  return teRol(a, "docent") || teRol(a, "tutor") || teRol(a, "coordinacio");
+}
+
+export function potGestionarOrgans(a: Actor): boolean {
+  return mateixCentre(a, a.centre.id) && teRol(a, "coordinacio");
+}
+
+/** Convoca i redacta les actes d'aquest òrgan: la coordinació o el cap. */
+export function potRedactarActes(a: Actor, organ: { id: number; centre_id: number }, m: MembresiaMinima[]): boolean {
+  if (!mateixCentre(a, organ.centre_id) || !esDelProfessorat(a)) return false;
+  return teRol(a, "coordinacio") || m.some((x) => x.organ_id === organ.id && x.rol === "cap");
+}
+
+/** Una acta desada però no publicada només la veuen qui la redacta i la coordinació. */
+export function potVeureReunio(a: Actor, r: { organ_id: number; centre_id: number; estat: string }, m: MembresiaMinima[]): boolean {
+  if (!mateixCentre(a, r.centre_id) || !esDelProfessorat(a)) return false;
+  if (teRol(a, "coordinacio")) return true;
+  const membre = m.find((x) => x.organ_id === r.organ_id);
+  if (!membre) return false;
+  return membre.rol === "cap" || r.estat === "convocada" || r.estat === "publicada";
+}
+
+// ─── Acció tutorial ──────────────────────────────────────────────────────
+//  - les entrevistes d'un alumne només les veu i les registra el tutor del seu grup;
+//  - la coordinació només en veu dades agregades per etapa (mai per tutor ni per alumne);
+//  - l'alumnat no hi entra mai.
+
+/** El tutor del grup de tutoria, i ningú més. */
+export function potPortarGrupTutoria(a: Actor, g: { centre_id: number; tutor_id: number }): boolean {
+  return mateixCentre(a, g.centre_id) && teRol(a, "tutor") && g.tutor_id === a.usuari.id;
+}
+
 /** Qualsevol escriptura passa per aquí: la demo és de només lectura. */
 export function exigeixEscriptura(a: Actor): void {
   if (a.centre.es_demo) throw new ErrorPermis("demo");

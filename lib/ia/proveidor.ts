@@ -5,7 +5,7 @@ import { ApiError, GoogleGenAI, ThinkingLevel, type GenerateContentResponse } fr
 import { z } from "zod";
 import type { Fase } from "@/lib/domini";
 import { esRegioUe, proveidorConfigurat, regioVertex, type NomProveidor } from "./config";
-import { demoA1 } from "./demo";
+import { demoA1, demoResumActa, demoRevisioActa } from "./demo";
 
 /**
  * Un proveïdor d'IA amb tres implementacions: Google Cloud Vertex AI (compte de
@@ -23,6 +23,10 @@ export interface PeticioIa {
   /** Fases del tipus de treball. El proveïdor real ja les rep al prompt i a l'esquema; la demo les necessita a part. */
   fases?: readonly Fase[];
   timeoutMs: number;
+  /** Límit de tokens de sortida (per defecte 4.000). La revisió d'una acta en necessita més. */
+  maxTokens?: number;
+  /** Què hi ha dins de <document>: «sessio» (per defecte) o «acta». */
+  tipusDocument?: string;
 }
 
 export interface RespostaIa {
@@ -45,7 +49,8 @@ export interface ProveidorIa {
   genera(p: PeticioIa): Promise<RespostaIa>;
 }
 
-const documentSessio = (document: string) => `<document tipus="sessio">\n${document}\n</document>`;
+const embolcall = (p: PeticioIa) => `<document tipus="${p.tipusDocument ?? "sessio"}">\n${p.document}\n</document>`;
+const MAX_TOKENS_PER_DEFECTE = 4000;
 
 export const proveidorAnthropic = (clau: string): ProveidorIa => ({
   nom: "anthropic",
@@ -54,11 +59,11 @@ export const proveidorAnthropic = (clau: string): ProveidorIa => ({
     try {
       const r = await client.messages.parse({
         model: p.model,
-        max_tokens: 4000,
+        max_tokens: p.maxTokens ?? MAX_TOKENS_PER_DEFECTE,
         // Extracció senzilla: poc esforç. La sortida queda lligada a l'esquema.
         output_config: { effort: "low", format: zodOutputFormat(p.esquema) },
         system: p.sistema,
-        messages: [{ role: "user", content: documentSessio(p.document) }],
+        messages: [{ role: "user", content: embolcall(p) }],
       });
       if (r.stop_reason === "refusal") throw new ErrorProveidor("rebutjada");
       return { sortida: r.parsed_output ?? null, tokensEntrada: r.usage.input_tokens, tokensSortida: r.usage.output_tokens };
@@ -139,11 +144,11 @@ export const proveidorVertex = (c: { projecte: string; regio: string }): Proveid
       try {
         const r = await ai.models.generateContent({
           model,
-          contents: [{ role: "user", parts: [{ text: documentSessio(p.document) }] }],
+          contents: [{ role: "user", parts: [{ text: embolcall(p) }] }],
           config: {
             systemInstruction: p.sistema,
             temperature: 0.1,
-            maxOutputTokens: 4000,
+            maxOutputTokens: p.maxTokens ?? MAX_TOKENS_PER_DEFECTE,
             // Extracció senzilla: poc raonament (els models 3.x l'admeten; els antics no).
             ...(/^gemini-([3-9]|\d\d)/.test(model) ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {}),
             responseMimeType: "application/json",
@@ -176,8 +181,12 @@ export const proveidorVertex = (c: { projecte: string; regio: string }): Proveid
 export const proveidorDemo: ProveidorIa = {
   nom: "demo",
   async genera(p) {
-    if (p.agent !== "A1") throw new ErrorProveidor("servei");
-    return { sortida: demoA1(p.document, p.fases), tokensEntrada: 0, tokensSortida: 0 };
+    const sortida = p.agent === "A1" ? demoA1(p.document, p.fases)
+      : p.agent === "ACTA_REVISIO" || p.agent === "TUTORIA_REDACCIO" ? demoRevisioActa(p.document)
+      : p.agent === "ACTA_RESUM" ? demoResumActa(p.document)
+      : null;
+    if (sortida === null) throw new ErrorProveidor("servei");
+    return { sortida, tokensEntrada: 0, tokensSortida: 0 };
   },
 };
 

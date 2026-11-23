@@ -335,6 +335,88 @@ try {
       }
     }
   }
+  // ─── Actes de reunió: dos òrgans, una acta publicada i dues convocatòries ───
+  // El docent és el primer amb aquest rol: és qui obre la demo com a «Docent» (cap de Matemàtiques).
+  const montse = await creaUsuari("Montse Riera Pou", "mriera", ["docent"], false);
+  const pau = await creaUsuari("Pau Casals Roig", "pcasals", ["docent"], false);
+  const jordi = usuaris.get("jferrer");
+  const nuria = usuaris.get("nsoler");
+  const mates = (await q(`INSERT INTO organs (centre_id, nom, tipus) VALUES ($1, $2, 'departament') RETURNING id`, [centreId, "Departament de Matemàtiques"])).rows[0].id;
+  const equip = (await q(`INSERT INTO organs (centre_id, nom, tipus) VALUES ($1, $2, 'equip_docent') RETURNING id`, [centreId, "Equip docent de 2n de Batxillerat"])).rows[0].id;
+  for (const [organ, usuari, rol] of [[mates, montse, "cap"], [mates, pau, "membre"], [mates, nuria, "membre"], [equip, jordi, "cap"], [equip, nuria, "membre"], [equip, montse, "membre"]]) {
+    await q(`INSERT INTO membres_organ (organ_id, centre_id, usuari_id, rol) VALUES ($1, $2, $3, $4)`, [organ, centreId, usuari, rol]);
+  }
+  const reunio = (organ, dies, hora, estat, extra = {}) => q(
+    `INSERT INTO reunions (centre_id, organ_id, curs, data, hora_inici, hora_fi, lloc, ordre_dia, estat, numero, num_presents, num_excusats, num_absents,
+       resum, ia_revisio, ia_resum, drive_fitxer_id, drive_url, convocada_per, convocada_a, desada_a, publicada_a)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9, $10, $11, $12, $13, $14::jsonb, $15, $16, $17, $18, $19, $20, $21, $22)`,
+    [centreId, organ, CURS, dia(new Date(ara.getTime() + dies * 86400000)), hora, extra.fi ?? null, extra.lloc ?? "Sala de reunions",
+      JSON.stringify(extra.ordre ?? ["Lectura i aprovació de l'acta anterior", "Precs i preguntes"]), estat, extra.numero ?? null,
+      extra.presents ?? null, extra.excusats ?? null, extra.absents ?? null, extra.resum ? JSON.stringify(extra.resum) : null,
+      Boolean(extra.resum), Boolean(extra.resum), extra.resum ? "demo-acta" : null, extra.resum ? "https://drive.google.com/" : null,
+      extra.convoca ?? montse, fa(Math.max(1, -dies + 7)), extra.resum ? fa(-dies - 1) : null, estat === "publicada" ? fa(-dies - 1) : null],
+  );
+  await reunio(mates, -14, "13:30", "publicada", {
+    fi: "15:00", numero: 1, presents: 3, excusats: 0, absents: 0,
+    ordre: ["Lectura i aprovació de l'acta anterior", "Calendari de proves trimestrals", "Proves de competències bàsiques de 4t d'ESO", "Precs i preguntes"],
+    resum: {
+      resum_executiu: "Es revisa el calendari de proves del primer trimestre i es prepara el simulacre de competències bàsiques de 4t d'ESO.",
+      temes_principals: ["Calendari de proves trimestrals", "Simulacre de competències bàsiques", "Material comú de 1r d'ESO"],
+      acords: [
+        { text: "Deixar una setmana de marge entre les proves de matemàtiques i les de les altres àrees.", tipus: "acord" },
+        { text: "Preparar el simulacre de competències bàsiques amb el model de l'any passat.", tipus: "tasca" },
+        { text: "La coordinació informa que el claustre de desembre serà telemàtic.", tipus: "informatiu" },
+      ],
+      tasques_pendents: ["Enviar la proposta de calendari a la coordinació abans de divendres.", "Revisar el dossier de problemes de 1r d'ESO."],
+    },
+  });
+  await reunio(mates, -2, "13:30", "convocada", { ordre: ["Lectura i aprovació de l'acta anterior", "Resultats del simulacre de competències bàsiques", "Precs i preguntes"] });
+  await reunio(mates, 6, "13:30", "convocada", { fi: "14:30", ordre: ["Lectura i aprovació de l'acta anterior", "Avaluació del primer trimestre", "Precs i preguntes"] });
+  await reunio(equip, 3, "16:00", "convocada", { lloc: "Aula 2.4", convoca: jordi, ordre: ["Seguiment del treball de recerca", "Preparació de les sessions d'avaluació", "Precs i preguntes"] });
+
+  // ─── Acció tutorial: el grup de tutoria del primer tutor, amb unes quantes entrevistes (només metadades) ───
+  const tutoria = (await q(
+    `INSERT INTO grups_tutoria (centre_id, tutor_id, nom, curs, etapa, classroom_curs_id, darrera_lectura) VALUES ($1, $2, $3, $4, 'batxillerat', 'demo-tutoria-1', $5) RETURNING id`,
+    [centreId, jordi, "Tutoria 2n Batx A", CURS, fa(0, 9)],
+  )).rows[0].id;
+  const alumnesTutoria = GRUPS[0].alumnes.map((a) => usuaris.get(a.usuari));
+  for (const id of alumnesTutoria) await q(`INSERT INTO alumnes_tutoria (grup_id, centre_id, alumne_id) VALUES ($1, $2, $3)`, [tutoria, centreId, id]);
+  const ENTREVISTES = [
+    { alumne: 0, dies: 40, canal: "entrevista", inter: ["mare", "alumne"], motius: ["seguiment"], acords: ["seguiment"], lliures: false },
+    { alumne: 0, dies: 9, canal: "trucada", inter: ["mare"], motius: ["avaluacio"], acords: ["proper_trimestre"], lliures: true },
+    { alumne: 1, dies: 21, canal: "entrevista", inter: ["pare", "mare"], motius: ["dificultats", "orientacio"], acords: ["reforc", "orientacio"], lliures: false },
+    { alumne: 3, dies: 5, canal: "entrevista", inter: ["alumne"], motius: ["absentisme"], acords: ["familia_actua", "seguiment"], lliures: true },
+  ];
+  for (const e of ENTREVISTES) {
+    const alumne = alumnesTutoria[e.alumne];
+    if (!alumne) continue;
+    await q(
+      `INSERT INTO entrevistes (centre_id, grup_id, alumne_id, tutor_id, curs, etapa, data, canal, interlocutors, motius, acords, acords_lliures)
+       VALUES ($1, $2, $3, $4, $5, 'batxillerat', $6, $7, $8, $9, $10, $11)`,
+      [centreId, tutoria, alumne, jordi, CURS, dia(fa(e.dies)), e.canal, e.inter, e.motius, e.acords, e.lliures],
+    );
+    await q(`INSERT INTO documents_tutoria (alumne_id, centre_id, drive_carpeta_id, drive_fitxer_id, drive_url) VALUES ($1, $2, 'demo', $3, 'https://drive.google.com/')
+             ON CONFLICT (alumne_id) DO NOTHING`, [alumne, centreId, `demo-fml02-${alumne}`]);
+  }
+
+  // Dos grups més de batxillerat: amb tres grups l'etapa ja surt a les dades agregades de la coordinació.
+  for (const [i, g] of [[2, GRUPS[1]], [3, GRUPS[2]]]) {
+    const grup = (await q(
+      `INSERT INTO grups_tutoria (centre_id, tutor_id, nom, curs, etapa, classroom_curs_id, darrera_lectura) VALUES ($1, $2, $3, $4, 'batxillerat', $5, $6) RETURNING id`,
+      [centreId, nuria, `Tutoria 2n Batx ${i === 2 ? "B" : "C"}`, CURS, `demo-tutoria-${i}`, fa(1, 3)],
+    )).rows[0].id;
+    const ids = g.alumnes.map((a) => usuaris.get(a.usuari));
+    for (const id of ids) await q(`INSERT INTO alumnes_tutoria (grup_id, centre_id, alumne_id) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`, [grup, centreId, id]);
+    for (const [k, id] of ids.slice(0, i === 2 ? 3 : 1).entries()) {
+      await q(
+        `INSERT INTO entrevistes (centre_id, grup_id, alumne_id, tutor_id, curs, etapa, data, canal, interlocutors, motius, acords)
+         VALUES ($1, $2, $3, $4, $5, 'batxillerat', $6, $7, $8, $9, $10)`,
+        [centreId, grup, id, nuria, CURS, dia(fa(6 + k * 7)), k % 2 ? "trucada" : "entrevista", k % 2 ? ["pare"] : ["mare", "alumne"],
+          [["orientacio"], ["avaluacio", "seguiment"], ["fct"]][k % 3], [["orientacio"], ["proper_trimestre"], ["seguiment"]][k % 3]],
+      );
+    }
+  }
+
   await q("COMMIT");
   const n = GRUPS.reduce((s, g) => s + g.alumnes.length, 0);
   console.log(`${CENTRE.nom} sembrat: ${GRUPS.length} grups, ${n} treballs, ${usuaris.size} persones (curs ${CURS}).`);

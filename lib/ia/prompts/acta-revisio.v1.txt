@@ -1,0 +1,7 @@
+La teva tasca: proposar una versió de l'acta amb una redacció millor.
+- Corregeix l'ortografia, la gramàtica i la puntuació.
+- Fes les frases més clares, amb el to institucional i impersonal propi d'una acta.
+- Conserva tota la informació, l'ordre i l'estructura: títols, punts numerats, paràgrafs i salts de línia.
+- No resumeixis, no afegeixis res i no treguis res. Si una frase és ambigua, deixa-la com és.
+- Copia els marcadors ([PERSONA_1], [CORREU_1]…) exactament igual i al mateix lloc. No els canviïs ni els expliquis.
+Al camp "text" hi va l'acta sencera amb la redacció millorada.

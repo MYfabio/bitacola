@@ -12,6 +12,9 @@ export interface EsborratCurs {
   fitxers: number;
   versions: number;
   analisis: number;
+  /** Acció tutorial: entrevistes (metadades) i grups de tutoria del curs. */
+  entrevistes: number;
+  grups_tutoria: number;
 }
 
 interface Candidat {
@@ -20,13 +23,14 @@ interface Candidat {
   termini_esborrat_mesos: number;
 }
 
-/** Cursos amb treballs on ja ha passat el termini d'esborrat. Mai el centre de demostració. */
+/** Cursos amb treballs o tutoria on ja ha passat el termini d'esborrat. Mai el centre de demostració. */
 export async function cursosPerEsborrar(db: Db, avui: string): Promise<Candidat[]> {
   const { rows } = await db.query<Candidat>(
-    `SELECT DISTINCT t.centre_id, t.curs, c.termini_esborrat_mesos
-     FROM treballs t JOIN centres c ON c.id = t.centre_id
+    `SELECT DISTINCT x.centre_id, x.curs, c.termini_esborrat_mesos
+     FROM (SELECT centre_id, curs FROM treballs UNION SELECT centre_id, curs FROM grups_tutoria UNION SELECT centre_id, curs FROM entrevistes) x
+     JOIN centres c ON c.id = x.centre_id
      WHERE c.es_demo = FALSE
-     ORDER BY t.centre_id, t.curs`,
+     ORDER BY x.centre_id, x.curs`,
   );
   return rows.filter((r) => calEsborrar(r.curs, r.termini_esborrat_mesos, avui));
 }
@@ -38,14 +42,18 @@ const COMPTES = `
   (SELECT count(*)::int FROM fitxers_treball WHERE treball_id IN (SELECT id FROM t)) AS fitxers,
   (SELECT count(*)::int FROM versions_document WHERE treball_id IN (SELECT id FROM t)) AS versions,
   (SELECT count(*)::int FROM analisis WHERE treball_id IN (SELECT id FROM t)) AS analisis,
-  (SELECT count(*)::int FROM t) AS treballs`;
+  (SELECT count(*)::int FROM t) AS treballs,
+  (SELECT count(*)::int FROM entrevistes WHERE centre_id = $1 AND curs = $2) AS entrevistes,
+  (SELECT count(*)::int FROM grups_tutoria WHERE centre_id = $1 AND curs = $2) AS grups_tutoria`;
 
 /**
  * Esborra els documents i les anàlisis d'un curs: el registre de sessions, la
  * declaració, les còpies dels lliuraments, els fitxers i versions llegits de
  * Drive i la traça de les crides d'IA. Del treball només queda la fila
  * mínima (alumne, tutor, curs) per a la valoració, que segueix la normativa
- * d'avaluació. Amb `prova`, només compta i no esborra res.
+ * d'avaluació. De l'acció tutorial s'esborren les entrevistes (metadades) i els
+ * grups de tutoria del curs; els documents FML_02 són del centre, al seu Drive.
+ * Amb `prova`, només compta i no esborra res.
  */
 export async function esborrarCurs(db: Db, centreId: number, curs: string, prova: boolean): Promise<EsborratCurs> {
   const t = `WITH t AS (SELECT id FROM treballs WHERE centre_id = $1 AND curs = $2)`;
@@ -63,5 +71,7 @@ export async function esborrarCurs(db: Db, centreId: number, curs: string, prova
      UPDATE treballs SET titol = '', classroom_lliurament_id = NULL WHERE id IN (SELECT id FROM t)`,
     [centreId, curs],
   );
+  await db.query(`DELETE FROM entrevistes WHERE centre_id = $1 AND curs = $2`, [centreId, curs]);
+  await db.query(`DELETE FROM grups_tutoria WHERE centre_id = $1 AND curs = $2`, [centreId, curs]);
   return comptes;
 }
