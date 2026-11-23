@@ -326,6 +326,7 @@ describe("convocatòries a Google Calendar", () => {
       async crea(e) { if (o.falla) throw new ErrorGoogle("servei", 500); creats.push(e); return { id: "esdeveniment-1", url: null }; },
       async actualitza(id, canvis, avisa) { actualitzats.push({ id, canvis, avisa }); },
       async cancela(id) { cancelats.push(id); },
+      async recordatori() { return { id: "recordatori-1" }; },
     };
     return { client, creats, actualitzats, cancelats };
   }

@@ -89,6 +89,7 @@ Només els noms; els valors reals viuen al `.env` del servidor o al teu `.env.lo
 | `ACTES_COMPTE_DRIVE` | Opcional: correu del compte propi de Bitàcola per a les actes (p. ex. `bitacola@domini`). Si hi és, només s'accepta aquest compte |
 | `IA_PROVIDER` | `vertex`, `anthropic` o `demo`. En producció és obligatòria |
 | `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION`, `GOOGLE_APPLICATION_CREDENTIALS` | Vertex AI: projecte, regió de la UE (per defecte `europe-west1`; mai `global`) i fitxer del compte de servei |
+| `GOOGLE_CREDENTIALS_JSON` | Vertex AI a Railway (sense disc): el **contingut** del JSON del compte de servei, tal qual o en base64, en lloc del fitxer. Si hi és, té preferència |
 | `ANTHROPIC_API_KEY` | API d'Anthropic, si `IA_PROVIDER=anthropic` |
 | `AI_MODEL_PETIT` | Model d'A1 (opcional): per defecte `gemini-3.5-flash` o `claude-haiku-5-5` |
 | `AI_MAX_PETICIONS_USUARI_DIA`, `AI_MAX_TOKENS_CENTRE_DIA`, `AI_TIMEOUT_MS` | Cupo i límit de temps |

@@ -7,8 +7,10 @@ import { Marca } from "@/components/Marca";
 import { Navegacio, type ElementNav } from "@/components/Navegacio";
 import { SelectorIdioma } from "@/components/SelectorIdioma";
 import { camiInicial, requerirSessio } from "@/lib/auth/sessio";
+import { pool } from "@/lib/db/client";
+import { pendentsDelDocent } from "@/lib/db/informes";
 import { esProfessorat } from "@/lib/domini";
-import { GALETA_MENU } from "@/lib/menu";
+import { GALETA_MENU, pestanyesDe } from "@/lib/menu";
 import { creaT } from "@/lib/i18n";
 
 export const metadata = { robots: { index: false, follow: false } };
@@ -18,42 +20,45 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
   const sessio = await requerirSessio();
   const t = creaT(sessio.idioma);
   const { rols } = sessio.usuari;
-  const mesDUnRol = rols.length > 1;
 
+  // Menú curt: el que és de cada rol, el que és de tot el centre i, al final, la
+  // configuració. Les pantalles de Coordinació i de Configuració es trien amb
+  // pestanyes a dins (vegeu `PestanyesSeccio`), no amb una entrada cadascuna.
   const elements: ElementNav[] = [];
   if (rols.includes("alumne")) {
     elements.push(
-      { href: "/alumne", etiqueta: t("nav.treball"), icona: "home", grup: mesDUnRol ? t("rol.alumne") : undefined },
+      { href: "/alumne", etiqueta: t("nav.treball"), icona: "home" },
       { href: "/alumne/registre", etiqueta: t("nav.registre"), icona: "edit_note" },
       { href: "/alumne/lliurament", etiqueta: t("nav.lliurament"), icona: "upload_file" },
     );
   }
   if (rols.includes("tutor")) {
     elements.push(
-      { href: "/tutor", etiqueta: t("nav.panell"), icona: "group", grup: mesDUnRol ? t("rol.tutor") : undefined },
+      { href: "/tutor", etiqueta: t("nav.panell"), icona: "group", separador: elements.length > 0 },
       { href: "/tutor/tutoria", etiqueta: t("nav.tutoria"), icona: "chat" },
       { href: "/tutor/connexio", etiqueta: t("nav.connexio"), icona: "link" },
     );
   }
+  const iniciCentre = elements.length;
   if (rols.includes("coordinacio")) {
-    elements.push(
-      { href: "/coordinacio", etiqueta: t("nav.curs"), icona: "monitoring", grup: mesDUnRol ? t("rol.coordinacio") : undefined },
-      { href: "/coordinacio/tutoria", etiqueta: t("nav.accio_tutorial"), icona: "table_chart" },
-    );
+    elements.push({ href: "/coordinacio", etiqueta: t("rol.coordinacio"), icona: "monitoring" });
   }
-  // Actes de reunió: tot el professorat (mai l'alumnat).
+  // Actes de reunió i informes per a les entrevistes: tot el professorat (mai l'alumnat).
   if (esProfessorat(rols)) {
-    elements.push({ href: "/actes", etiqueta: t("nav.actes"), icona: "history_edu", grup: elements.length > 0 ? t("nav.grup_actes") : undefined });
-  }
-  // La configuració (del centre, dels usuaris i dels òrgans de les actes), sempre al final.
-  if (rols.includes("coordinacio") || rols.includes("admin")) {
+    const pendents = await pendentsDelDocent(pool(), sessio.centre.id, sessio.usuari.id);
     elements.push(
-      { href: "/coordinacio/configuracio", etiqueta: t("nav.centre"), icona: "settings", grup: elements.length > 0 ? t("nav.grup_config") : undefined },
-      { href: "/coordinacio/usuaris", etiqueta: t("nav.usuaris"), icona: "person" },
+      { href: "/actes", etiqueta: t("nav.actes"), icona: "history_edu" },
+      { href: "/informes", etiqueta: pendents > 0 ? t("nav.informes_n", { n: pendents }) : t("nav.informes"), icona: "fact_check" },
     );
   }
-  if (rols.includes("coordinacio")) {
-    elements.push({ href: "/actes/organs", etiqueta: t("nav.organs"), icona: "inventory_2" });
+  if (iniciCentre > 0 && elements.length > iniciCentre) elements[iniciCentre]!.separador = true;
+  // La configuració (centre, usuaris, equips docents i òrgans), sempre al final.
+  const config = pestanyesDe("configuracio", rols);
+  if (config.length > 0) {
+    elements.push({
+      href: config[0]!.href, etiqueta: t("nav.grup_config"), icona: "settings",
+      separador: elements.length > 0, tambe: config.slice(1).map((p) => p.href),
+    });
   }
 
   const nom = sessio.usuari.nom || sessio.usuari.correu;

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AnellCobertura } from "@/components/AnellCobertura";
 import { Avisos } from "@/components/Avisos";
+import { PestanyesSeccio } from "@/components/PestanyesSeccio";
 import { Icona } from "@/components/Icona";
 import { urlCarpetaDrive } from "@/lib/actes/domini";
 import { requerirRol } from "@/lib/auth/sessio";
@@ -44,6 +45,7 @@ export default async function TutoriaCoordinacio({ searchParams }: { searchParam
 
   return (
     <div className="contingut">
+      <PestanyesSeccio seccio="coordinacio" actual="/coordinacio/tutoria" rols={sessio.usuari.rols} t={t} />
       <Avisos params={params} t={t} />
       <div className="pila pila--estreta">
         <h1>{t("tutoria.coord.titol")}</h1>

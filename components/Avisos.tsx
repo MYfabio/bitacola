@@ -35,6 +35,16 @@ const OK: Record<string, Clau> = {
   full_enllacada: "ok.full_enllacada",
   full_desenllacada: "ok.full_desenllacada",
   full_aplicada: "ok.full_aplicada",
+  quadrant_enllacat: "ok.quadrant_enllacat",
+  quadrant_desenllacat: "ok.quadrant_desenllacat",
+  quadrant_llegit: "ok.quadrant_llegit",
+  nom_resolt: "ok.nom_resolt",
+  grup_quadrant: "ok.grup_quadrant",
+  peticio_creada: "ok.peticio_creada",
+  peticio_avisada: "ok.peticio_avisada",
+  peticio_anullada: "ok.peticio_anullada",
+  recordatori: "ok.recordatori",
+  informe_respost: "ok.informe_respost",
 };
 
 /** Avisos que arriben per `?avis=` o `?error=`: sempre en to informatiu, mai vermell si no és un error del sistema. */
@@ -82,6 +92,14 @@ const AVIS: Record<string, Clau> = {
   full_sense_columnes: "avis.full_sense_columnes",
   full_massa_files: "avis.full_massa_files",
   full_canviada: "avis.full_canviada",
+  quadrant_sense: "avis.quadrant_sense",
+  quadrant_buit: "avis.quadrant_buit",
+  peticio_oberta: "avis.peticio_oberta",
+  peticio_equip: "avis.peticio_equip",
+  peticio_dates: "avis.peticio_dates",
+  peticio_tancada: "avis.peticio_tancada",
+  correu_error: "avis.correu_error",
+  sense_correu: "avis.sense_correu",
 };
 
 type ParamsAvis = { ok?: string; avis?: string; error?: string; alumnes?: string; fora?: string; fitxers?: string; congelats?: string };

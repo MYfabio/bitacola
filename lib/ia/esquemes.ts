@@ -45,6 +45,14 @@ export interface PropostaSessio {
 // ─── Actes de reunió ─────────────────────────────────────────────────────
 
 /** Revisió de redacció: només el text proposat. */
+/** Resum per a l'entrevista amb la família: tres llistes curtes, sense noms. */
+export const esquemaInformeFamilia = z.object({
+  punts_forts: z.array(z.string()).describe("El que va bé, amb les matèries; com a molt 5"),
+  a_millorar: z.array(z.string()).describe("El que cal millorar, amb les matèries; com a molt 5"),
+  propostes: z.array(z.string()).describe("Propostes per parlar amb la família; com a molt 4"),
+});
+export type SortidaInformeFamilia = z.infer<typeof esquemaInformeFamilia>;
+
 export const esquemaRevisioActa = z.object({
   text: z.string().describe("L'acta amb la redacció millorada, amb la mateixa informació i estructura"),
 });

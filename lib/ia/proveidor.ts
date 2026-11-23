@@ -5,7 +5,8 @@ import { ApiError, GoogleGenAI, ThinkingLevel, type GenerateContentResponse } fr
 import { z } from "zod";
 import type { Fase } from "@/lib/domini";
 import { esRegioUe, proveidorConfigurat, regioVertex, type NomProveidor } from "./config";
-import { demoA1, demoResumActa, demoRevisioActa } from "./demo";
+import { credencialsDeLEntorn, ErrorCredencials, type CredencialsCompteServei } from "./credencials";
+import { demoA1, demoInformeFamilia, demoResumActa, demoRevisioActa } from "./demo";
 
 /**
  * Un proveïdor d'IA amb tres implementacions: Google Cloud Vertex AI (compte de
@@ -134,9 +135,19 @@ function llegeixVertex(r: GenerateContentResponse): RespostaIa {
 export const proveidorVertex = (c: { projecte: string; regio: string }): ProveidorIa => ({
   nom: "vertex",
   async genera(p) {
-    // Credencials: el fitxer del compte de servei de GOOGLE_APPLICATION_CREDENTIALS (ADC).
+    // Credencials: el compte de servei de GOOGLE_CREDENTIALS_JSON (Railway, sense disc) o,
+    // si no hi és, el fitxer de GOOGLE_APPLICATION_CREDENTIALS (ADC, al servidor del centre).
+    let credencials: CredencialsCompteServei | null;
+    try {
+      credencials = credencialsDeLEntorn();
+    } catch (e) {
+      // Només el motiu: el contingut de la variable no arriba mai als registres.
+      console.error("IA: GOOGLE_CREDENTIALS_JSON no és vàlida", e instanceof ErrorCredencials ? e.motiu : "");
+      throw new ErrorProveidor("servei");
+    }
     const ai = new GoogleGenAI({
       vertexai: true, project: c.projecte, location: c.regio,
+      ...(credencials ? { googleAuthOptions: { credentials: credencials } } : {}),
       httpOptions: { timeout: p.timeoutMs, retryOptions: { attempts: 2 } },
     });
     let model = substituts.get(p.model) ?? p.model;
@@ -184,6 +195,7 @@ export const proveidorDemo: ProveidorIa = {
     const sortida = p.agent === "A1" ? demoA1(p.document, p.fases)
       : p.agent === "ACTA_REVISIO" || p.agent === "TUTORIA_REDACCIO" ? demoRevisioActa(p.document)
       : p.agent === "ACTA_RESUM" ? demoResumActa(p.document)
+      : p.agent === "INFORME_FAMILIA" ? demoInformeFamilia(p.document)
       : null;
     if (sortida === null) throw new ErrorProveidor("servei");
     return { sortida, tokensEntrada: 0, tokensSortida: 0 };

@@ -28,6 +28,10 @@ Cada dada personal té una finalitat i un termini. Aquesta taula s'ha de revisar
 | Enllaç al document FML_02 de cada alumne | `documents_tutoria` | Obrir el document i afegir-hi les entrevistes noves | Mentre l'alumne és al centre |
 | Token del compte de Drive de Bitàcola (xifrat) | `compte_drive_actes` | Desar les actes a les carpetes que el centre comparteix amb aquest compte i llegir la fulla d'usuaris | Fins que la coordinació el desconnecta |
 | Identificador i nom de la fulla d'usuaris, i quan es va aplicar | `centres.full_usuaris_*` | Saber quina fulla llegir | Fins que es desenllaça |
+| Equip docent del curs (grup, matèria, docent, tal com surt al quadrant) i quin grup del quadrant és cada grup de tutoria | `equips_docents`, `grups_tutoria.grup_quadrant`, `centres.quadrant_*` | Saber a qui demanar l'informe d'un alumne | Termini del centre després de tancar el curs |
+| Noms del quadrant que la coordinació ha dit qui són | `alies_quadrant` | No haver-ho de tornar a dir cada curs | Fins que el docent deixa el centre |
+| Peticions d'informe: alumne, tutor, data de l'entrevista i termini | `peticions_informe` | Preparar l'entrevista amb la família | Termini del centre després de tancar el curs |
+| Respostes dels docents: opcions marcades (codis tancats) i una **nota curta opcional** | `respostes_informe` | Que el tutor ho vegi tot junt | La nota s'esborra en desar l'informe al Drive (o en anul·lar la petició); la resta, amb el termini del curs |
 
 ## Esborrat automàtic
 
@@ -65,6 +69,17 @@ Un curs «2026-2027» es considera tancat el 31 d'agost del 2027. Passats els me
 - Si el tutor demana ajuda a la IA per redactar, A0 treu abans el nom de l'alumne, els noms complets del centre, correus i telèfons. Els noms dels familiars no els coneix: la pantalla demana escriure «el pare», «la mare» i no posar-hi dades de salut.
 - Queda registrat (només identificadors) quan un tutor consulta el context d'un alumne i quan desa una entrevista.
 - El camp «actitud familiar» de la proposta original **no s'ha implementat**: és una valoració de la família que no consta a la plantilla oficial. Cal decidir-ho amb el centre abans d'afegir-lo.
+
+## Informes de l'equip docent (entrevistes amb la família)
+
+- La coordinació o l'admin enllacen el quadrant del centre (quin docent fa cada matèria a cada grup). Bitàcola el llegeix amb el seu compte propi i en desa només el grup, la matèria i el docent; els noms abreujats que no reconeix els resol la coordinació una vegada.
+- El tutor demana l'informe d'un alumne abans d'una entrevista. Cada docent respon amb opcions tancades (treball a classe, deures, notes i frases ja escrites) i, si vol, una nota curta (com a molt 400 caràcters). La pantalla demana no posar-hi dades de salut ni familiars.
+- Els docents només veuen les peticions on se'ls demana a ells, i només les seves matèries. Les respostes només les veu el tutor del grup. La coordinació no veu cap informe individual. L'alumnat no hi entra.
+- Els avisos per correu (si el compte de Bitàcola té el permís) no porten el nom de l'alumne: només el grup, les matèries i l'enllaç.
+- Si el tutor ho marca (i el compte té el permís de Calendar), el termini surt a l'agenda dels docents com un recordatori de dia sencer del compte de Bitàcola, també sense el nom de l'alumne. Qui respon en surt; quan la petició es tanca, s'esborra de l'agenda de tothom. Bitàcola només en desa l'identificador (`peticions_informe.calendar_termini_id`).
+- Si el tutor demana un resum a la IA, el material no porta el nom de l'alumne ni dels docents, i A0 treu igualment qualsevol nom, correu o telèfon de les notes. És una proposta: el tutor la revisa.
+- En desar l'informe (un Word a la carpeta de tutoria de l'alumne, al Drive del centre), la petició es tanca i **les notes lliures s'esborren de Bitàcola**. També si s'anul·la. La resta (codis) s'esborra amb el termini del curs.
+- Queda registrat (només identificadors) qui crea una petició, qui hi respon, qui la consulta i qui desa l'informe.
 
 ## El que no es guarda
 

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PaginaPublica } from "@/components/CapcaleraPublica";
+import { Icona, type NomIcona } from "@/components/Icona";
 import { camiInicial, demoActiva, getSessio, idiomaPublic } from "@/lib/auth/sessio";
 import { creaT, type Clau } from "@/lib/i18n";
 
@@ -9,6 +10,16 @@ const PASSOS: { titol: Clau; text: Clau }[] = [
   { titol: "landing.pas2.titol", text: "landing.pas2.text" },
   { titol: "landing.pas3.titol", text: "landing.pas3.text" },
   { titol: "landing.pas4.titol", text: "landing.pas4.text" },
+];
+
+/** El que Bitàcola fa per al professorat, a més del registre de l'alumnat. */
+const PROFESSORAT: { clau: "actes" | "tutoria" | "informes" | "centre" | "google" | "privacitat"; icona: NomIcona }[] = [
+  { clau: "actes", icona: "history_edu" },
+  { clau: "tutoria", icona: "chat" },
+  { clau: "informes", icona: "fact_check" },
+  { clau: "centre", icona: "monitoring" },
+  { clau: "google", icona: "folder" },
+  { clau: "privacitat", icona: "shield_person" },
 ];
 
 /** Portada: què resol, per a qui és i el botó d'accés a dalt. Qui ja té sessió va directe a la seva pantalla. */
@@ -48,6 +59,23 @@ export default async function Portada() {
             </li>
           ))}
         </ol>
+      </section>
+
+      <section className="pila" aria-labelledby="per-al-professorat">
+        <div className="pila pila--estreta">
+          <p className="avantitol">{t("landing.prof.avantitol")}</p>
+          <h2 id="per-al-professorat">{t("landing.prof.titol")}</h2>
+          <p className="gran suau">{t("landing.prof.text")}</p>
+        </div>
+        <div className="graella graella--2">
+          {PROFESSORAT.map((p) => (
+            <div key={p.clau} className="targeta pila">
+              <span className="medalla"><Icona nom={p.icona} /></span>
+              <h3>{t(`landing.prof.${p.clau}.titol`)}</h3>
+              <p className="suau">{t(`landing.prof.${p.clau}.text`)}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="graella graella--2">

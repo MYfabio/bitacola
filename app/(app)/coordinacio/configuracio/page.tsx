@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Avisos } from "@/components/Avisos";
+import { PestanyesSeccio } from "@/components/PestanyesSeccio";
 import { ConsellFlotant } from "@/components/ConsellFlotant";
 import { Icona } from "@/components/Icona";
 import { requerirRol } from "@/lib/auth/sessio";
@@ -20,6 +21,7 @@ export default async function Configuracio({ searchParams }: { searchParams: Pro
   const docents = await docentsDelCentre(pool(), c.id);
   return (
     <div className="contingut contingut--estret">
+      <PestanyesSeccio seccio="configuracio" actual="/coordinacio/configuracio" rols={sessio.usuari.rols} t={t} />
       <Avisos params={params} t={t} />
       <div className="pila pila--estreta">
         <div className="fila fila--entre">

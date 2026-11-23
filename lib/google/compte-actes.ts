@@ -1,14 +1,15 @@
 import "server-only";
-import { refrescarAccessToken, teScopeCalendar } from "@/lib/auth/google";
+import { refrescarAccessToken, teScopeCalendar, teScopeCorreu } from "@/lib/auth/google";
 import { marcaCompteDrive, scopesCompteDrive, tokenCompteDrive } from "@/lib/db/actes";
 import type { Db } from "@/lib/db/tipus";
 import { desxifrar } from "@/lib/xifrat";
 import { ErrorGoogle, type Fetch } from "./api";
-import { actualitzaEsdeveniment, cancelaEsdeveniment, creaEsdeveniment, type Esdeveniment } from "./calendar";
+import { actualitzaEsdeveniment, cancelaEsdeveniment, creaEsdeveniment, creaRecordatoriDia, type Esdeveniment, type RecordatoriDia } from "./calendar";
 import {
   assegurarSubcarpeta, baixaFitxer, baixaFullCalcul, desaDocx, llegeixCarpeta, metadadesFitxer,
   type FitxerDesat, type InfoCarpeta, type InfoFitxer,
 } from "./drive";
+import { enviaCorreu } from "./gmail";
 
 /**
  * Accés al Drive amb el compte propi de Bitàcola del centre (actes i
@@ -67,7 +68,9 @@ export async function clientFullUsuaris(db: Db, centreId: number, f: Fetch = fet
 export interface ClientCalendar {
   crea(e: Esdeveniment): Promise<{ id: string; url: string | null }>;
   actualitza(id: string, canvis: Partial<Esdeveniment>, avisa: boolean): Promise<void>;
-  cancela(id: string): Promise<void>;
+  cancela(id: string, avisa?: boolean): Promise<void>;
+  /** Recordatori de dia sencer (el termini d'un informe a l'agenda dels docents). */
+  recordatori(e: RecordatoriDia, avisa: boolean): Promise<{ id: string }>;
 }
 
 /**
@@ -80,6 +83,18 @@ export async function clientCalendarActes(db: Db, centreId: number, f: Fetch = f
   return {
     crea: (e) => creaEsdeveniment(f, token, e),
     actualitza: (id, canvis, avisa) => actualitzaEsdeveniment(f, token, id, canvis, avisa),
-    cancela: (id) => cancelaEsdeveniment(f, token, id),
+    cancela: (id, avisa) => cancelaEsdeveniment(f, token, id, avisa),
+    recordatori: (e, avisa) => creaRecordatoriDia(f, token, e, avisa),
   };
+}
+
+export interface ClientCorreu {
+  envia(o: { a: string; assumpte: string; text: string }): Promise<void>;
+}
+
+/** Correu del compte de Bitàcola, o null si no està connectat o no té el permís d'enviar. */
+export async function clientCorreuActes(db: Db, centreId: number, f: Fetch = fetch): Promise<ClientCorreu | null> {
+  if (!teScopeCorreu(await scopesCompteDrive(db, centreId))) return null;
+  const token = await accessToken(db, centreId);
+  return { envia: (o) => enviaCorreu(f, token, o) };
 }

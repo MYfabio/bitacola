@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Avisos } from "@/components/Avisos";
+import { PestanyesSeccio } from "@/components/PestanyesSeccio";
 import { Icona } from "@/components/Icona";
 import { requerirRol } from "@/lib/auth/sessio";
 import { compteDriveDe } from "@/lib/db/actes";
@@ -126,6 +127,7 @@ export default async function Usuaris({ searchParams }: { searchParams: Promise<
 
   return (
     <div className="contingut contingut--estret">
+      <PestanyesSeccio seccio="configuracio" actual="/coordinacio/usuaris" rols={sessio.usuari.rols} t={t} />
       <Avisos params={{ ok: params.ok, avis: avisLectura ?? params.avis }} t={t} />
       <div className="pila pila--estreta">
         <h1>{t("usuaris.titol")}</h1>

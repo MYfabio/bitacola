@@ -43,11 +43,18 @@ export const SCOPES_PETICIO_RECOLLIDA = ["openid", "email", ...SCOPES_RECOLLIDA]
 export const SCOPE_DRIVE_ACTES = "https://www.googleapis.com/auth/drive";
 /** Convocatòries: crear els esdeveniments al calendari del compte de Bitàcola i convidar-hi els membres. */
 export const SCOPE_CALENDAR_ACTES = "https://www.googleapis.com/auth/calendar.events";
-export const SCOPES_PETICIO_ACTES = ["openid", "email", SCOPE_DRIVE_ACTES, SCOPE_CALENDAR_ACTES];
+/** Avisos per correu (peticions d'informe a l'equip docent). Només enviar: no llegeix cap correu. */
+export const SCOPE_CORREU_ACTES = "https://www.googleapis.com/auth/gmail.send";
+export const SCOPES_PETICIO_ACTES = ["openid", "email", SCOPE_DRIVE_ACTES, SCOPE_CALENDAR_ACTES, SCOPE_CORREU_ACTES];
 
 /** Calendar és opcional: si l'administrador no l'ha autoritzat, Drive funciona igualment. */
 export function teScopeCalendar(concedits: string | null | undefined): boolean {
   return (concedits ?? "").split(/\s+/).includes(SCOPE_CALENDAR_ACTES);
+}
+
+/** El correu també és opcional: sense, els docents veuen les peticions a Bitàcola. */
+export function teScopeCorreu(concedits: string | null | undefined): boolean {
+  return (concedits ?? "").split(/\s+/).includes(SCOPE_CORREU_ACTES);
 }
 
 export function teScopeActes(concedits: string | undefined): boolean {

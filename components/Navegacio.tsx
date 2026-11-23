@@ -8,22 +8,25 @@ export interface ElementNav {
   href: string;
   etiqueta: string;
   icona: NomIcona;
-  /** Títol de secció que es pinta abans d'aquest element (quan una persona té més d'un rol). */
-  grup?: string;
+  /** Una ratlla fina abans d'aquest element: separa el que és d'un rol, del centre i de la configuració. */
+  separador?: boolean;
+  /** Altres camins que també són d'aquesta entrada (les pantalles que s'hi trien amb pestanyes). */
+  tambe?: string[];
 }
 
 /** Rail lateral a l'ordinador i barra inferior al mòbil. L'element actiu és el de camí més llarg que coincideix. */
 export function Navegacio({ elements, etiqueta }: { elements: ElementNav[]; etiqueta: string }) {
   const cami = usePathname();
   const actiu = elements
-    .filter((e) => cami === e.href || cami.startsWith(`${e.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+    .flatMap((e) => [e.href, ...(e.tambe ?? [])].map((c) => ({ href: e.href, cami: c })))
+    .filter((c) => cami === c.cami || cami.startsWith(`${c.cami}/`))
+    .sort((a, b) => b.cami.length - a.cami.length)[0]?.href;
   return (
-    <nav id="navegacio" className="rail" aria-label={etiqueta}>
+    <nav id="navegacio" className={`rail${elements.length > 5 ? " rail--ple" : ""}`} aria-label={etiqueta}>
       {elements.map((e) => (
         <Fragment key={e.href}>
-          {e.grup ? <div className="rail__grup">{e.grup}</div> : null}
-          <Link href={e.href} className="rail__item" aria-current={e.href === actiu ? "page" : undefined}>
+          {e.separador ? <div className="rail__separador" role="separator" /> : null}
+          <Link href={e.href} className="rail__item" title={e.etiqueta} aria-current={e.href === actiu ? "page" : undefined}>
             <span className="rail__pastilla"><Icona nom={e.icona} /></span>
             <span>{e.etiqueta}</span>
           </Link>

@@ -15,6 +15,9 @@ export interface EsborratCurs {
   /** Acció tutorial: entrevistes (metadades) i grups de tutoria del curs. */
   entrevistes: number;
   grups_tutoria: number;
+  /** Informes de l'equip docent: peticions (amb les respostes) i l'equip docent del curs. */
+  peticions_informe: number;
+  equips_docents: number;
 }
 
 interface Candidat {
@@ -27,7 +30,8 @@ interface Candidat {
 export async function cursosPerEsborrar(db: Db, avui: string): Promise<Candidat[]> {
   const { rows } = await db.query<Candidat>(
     `SELECT DISTINCT x.centre_id, x.curs, c.termini_esborrat_mesos
-     FROM (SELECT centre_id, curs FROM treballs UNION SELECT centre_id, curs FROM grups_tutoria UNION SELECT centre_id, curs FROM entrevistes) x
+     FROM (SELECT centre_id, curs FROM treballs UNION SELECT centre_id, curs FROM grups_tutoria UNION SELECT centre_id, curs FROM entrevistes
+           UNION SELECT centre_id, curs FROM peticions_informe UNION SELECT centre_id, curs FROM equips_docents) x
      JOIN centres c ON c.id = x.centre_id
      WHERE c.es_demo = FALSE
      ORDER BY x.centre_id, x.curs`,
@@ -44,7 +48,9 @@ const COMPTES = `
   (SELECT count(*)::int FROM analisis WHERE treball_id IN (SELECT id FROM t)) AS analisis,
   (SELECT count(*)::int FROM t) AS treballs,
   (SELECT count(*)::int FROM entrevistes WHERE centre_id = $1 AND curs = $2) AS entrevistes,
-  (SELECT count(*)::int FROM grups_tutoria WHERE centre_id = $1 AND curs = $2) AS grups_tutoria`;
+  (SELECT count(*)::int FROM grups_tutoria WHERE centre_id = $1 AND curs = $2) AS grups_tutoria,
+  (SELECT count(*)::int FROM peticions_informe WHERE centre_id = $1 AND curs = $2) AS peticions_informe,
+  (SELECT count(*)::int FROM equips_docents WHERE centre_id = $1 AND curs = $2) AS equips_docents`;
 
 /**
  * Esborra els documents i les anàlisis d'un curs: el registre de sessions, la
@@ -72,6 +78,9 @@ export async function esborrarCurs(db: Db, centreId: number, curs: string, prova
     [centreId, curs],
   );
   await db.query(`DELETE FROM entrevistes WHERE centre_id = $1 AND curs = $2`, [centreId, curs]);
+  // Les respostes van amb la petició (ON DELETE CASCADE).
+  await db.query(`DELETE FROM peticions_informe WHERE centre_id = $1 AND curs = $2`, [centreId, curs]);
   await db.query(`DELETE FROM grups_tutoria WHERE centre_id = $1 AND curs = $2`, [centreId, curs]);
+  await db.query(`DELETE FROM equips_docents WHERE centre_id = $1 AND curs = $2`, [centreId, curs]);
   return comptes;
 }

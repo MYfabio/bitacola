@@ -106,7 +106,7 @@ export function urlFull(id: string): string {
 }
 
 /** Text que es veu a la cel·la (també si és un enllaç, text enriquit o una fórmula). */
-function textCela(cela: ExcelJS.Cell): string {
+export function textCela(cela: ExcelJS.Cell): string {
   const v = cela.value;
   if (v === null || v === undefined) return "";
   if (typeof v === "object" && "hyperlink" in v) return String((v as { text?: unknown }).text ?? (v as { hyperlink: string }).hyperlink).trim();
@@ -173,7 +173,8 @@ async function senseComentaris(bytes: Uint8Array): Promise<Uint8Array> {
   return zip.generateAsync({ type: "uint8array" });
 }
 
-async function obreLlibre(bytes: Uint8Array): Promise<ExcelJS.Workbook> {
+/** Obre un Excel (també el quadrant de l'equip docent). Si no s'entén, ErrorFull("format"). */
+export async function obreLlibre(bytes: Uint8Array): Promise<ExcelJS.Workbook> {
   const carrega = async (b: Uint8Array) => {
     const llibre = new ExcelJS.Workbook();
     await llibre.xlsx.load(Buffer.from(b) as unknown as ArrayBuffer);

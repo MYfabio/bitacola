@@ -6,8 +6,8 @@ import { fasesDe, type Fase, type TipusTreball } from "@/lib/domini";
 import { avuiIso } from "@/lib/i18n";
 import { empremta } from "@/lib/xifrat";
 import { anonimitza, restaura } from "./anonimitzador";
-import { aProposta, esquemaA1, esquemaResumActa, esquemaRevisioActa, type PropostaSessio } from "./esquemes";
-import { promptA1, promptActa, promptTutoria, type PromptAgent } from "./prompts";
+import { aProposta, esquemaA1, esquemaInformeFamilia, esquemaResumActa, esquemaRevisioActa, type PropostaSessio } from "./esquemes";
+import { promptA1, promptActa, promptInforme, promptTutoria, type PromptAgent } from "./prompts";
 import { MODEL_PER_DEFECTE, type NomProveidor } from "./config";
 import { ErrorProveidor, triaProveidor, type ProveidorIa, type RespostaIa } from "./proveidor";
 
@@ -259,4 +259,36 @@ export async function redactaTutoria(db: Db, ctx: ContextActa, text: string): Pr
   const proposta = restaura(sortida.text.replace(/\r\n/g, "\n").trim(), anonim.taula);
   if (proposta.length < 10) throw new ErrorIa("format");
   return { text: proposta, proveidor };
+}
+
+// ─── Informes de l'equip docent ──────────────────────────────────────────
+
+export const MAX_CARACTERS_INFORME_IA = 12000;
+
+export interface PropostaInforme {
+  punts_forts: string[];
+  a_millorar: string[];
+  propostes: string[];
+}
+
+/**
+ * Proposta de resum de les respostes de l'equip docent per a l'entrevista amb
+ * la família. El material ja no porta el nom de l'alumne ni dels docents; A0
+ * treu igualment qualsevol nom, correu o telèfon de les notes. És una PROPOSTA:
+ * el tutor la revisa i decideix què en fa servir.
+ */
+export async function resumeixInformeEquip(db: Db, ctx: ContextActa, document: string): Promise<{ proposta: PropostaInforme; proveidor: NomProveidor }> {
+  const net = document.replace(/\r\n/g, "\n").trim();
+  if (net.length < 10) throw new ErrorIa("buit");
+  if (net.length > MAX_CARACTERS_INFORME_IA) throw new ErrorIa("massa_llarg");
+  const anonim = anonimitza(net, ctx.noms);
+  const { sortida, proveidor } = await cridaAgent(db, ctx, {
+    prompt: promptInforme(), esquema: esquemaInformeFamilia, document: anonim.text, tipusDocument: "informe", treballId: null,
+    maxTokens: 2000, timeoutMs: 60000,
+  });
+  const neteja = (xs: string[], max: number) => xs.map((x) => restaura(x.replace(/\s+/g, " ").trim(), anonim.taula).slice(0, 300)).filter(Boolean).slice(0, max);
+  return {
+    proposta: { punts_forts: neteja(sortida.punts_forts, 5), a_millorar: neteja(sortida.a_millorar, 5), propostes: neteja(sortida.propostes, 4) },
+    proveidor,
+  };
 }

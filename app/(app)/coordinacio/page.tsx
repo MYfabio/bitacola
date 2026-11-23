@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Avisos } from "@/components/Avisos";
+import { PestanyesSeccio } from "@/components/PestanyesSeccio";
 import { EstatBuit } from "@/components/EstatBuit";
 import { Icona, type NomIcona } from "@/components/Icona";
 import { TaulaPanell } from "@/components/TaulaPanell";
@@ -31,6 +32,7 @@ export default async function EstatCurs({ searchParams }: { searchParams: Promis
 
   return (
     <div className="contingut">
+      <PestanyesSeccio seccio="coordinacio" actual="/coordinacio" rols={sessio.usuari.rols} t={t} />
       <Avisos params={params} t={t} />
       <div className="fila fila--entre">
         <div className="pila pila--estreta">

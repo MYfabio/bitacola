@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { esRegioUe, REGIO_VERTEX_PER_DEFECTE } from "@/lib/ia/config";
+import { ErrorCredencials, llegeixCredencials } from "@/lib/ia/credencials";
 
 /**
  * Validació de les variables d'entorn en arrencar (instrumentation.ts). En
@@ -24,6 +25,7 @@ const EsquemaProduccio = z.object({
   GOOGLE_CLOUD_PROJECT: z.string().optional(),
   GOOGLE_CLOUD_LOCATION: z.string().optional(),
   GOOGLE_APPLICATION_CREDENTIALS: z.string().optional(),
+  GOOGLE_CREDENTIALS_JSON: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
 }).superRefine((env, ctx) => {
   const falta = (camp: string, message: string) => ctx.addIssue({ code: "custom", path: [camp], message });
@@ -35,8 +37,17 @@ const EsquemaProduccio = z.object({
     if (!esRegioUe(env.GOOGLE_CLOUD_LOCATION?.trim() || REGIO_VERTEX_PER_DEFECTE)) {
       falta("GOOGLE_CLOUD_LOCATION", "ha de ser una regió de la UE (europe-… o eu)");
     }
-    if (!env.GOOGLE_APPLICATION_CREDENTIALS?.trim()) {
-      falta("GOOGLE_APPLICATION_CREDENTIALS", "cal la ruta del fitxer JSON del compte de servei");
+    // El compte de servei: el contingut del JSON en una variable (Railway) o la ruta del fitxer (servidor del centre).
+    if (env.GOOGLE_CREDENTIALS_JSON?.trim()) {
+      try {
+        llegeixCredencials(env.GOOGLE_CREDENTIALS_JSON);
+      } catch (e) {
+        const motiu = e instanceof ErrorCredencials ? e.motiu : "format";
+        falta("GOOGLE_CREDENTIALS_JSON", motiu === "tipus" ? "ha de ser d'un compte de servei (type: service_account)"
+          : motiu === "incompletes" ? "hi falten client_email o private_key" : "no és un JSON vàlid (ni en base64)");
+      }
+    } else if (!env.GOOGLE_APPLICATION_CREDENTIALS?.trim()) {
+      falta("GOOGLE_CREDENTIALS_JSON", "cal el JSON del compte de servei (o la ruta del fitxer a GOOGLE_APPLICATION_CREDENTIALS)");
     }
   }
   if (env.IA_PROVIDER === "anthropic" && (env.ANTHROPIC_API_KEY?.trim().length ?? 0) < 20) {

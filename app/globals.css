@@ -379,31 +379,26 @@ textarea {
   flex-direction: column;
   align-items: center;
   gap: 4px;
+  /* Amb molts apartats el rail es desplaça: una barra fina que no talla les etiquetes. */
+  overflow-x: hidden;
   overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--contorn) transparent;
 }
 
-.rail__grup {
-  width: 100%;
-  margin: 8px 0 4px;
-  padding-top: 12px;
-  border-top: 1px solid var(--contorn);
-  text-align: center;
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 500;
-  color: var(--text-suau);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.rail__grup:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
+/* Una ratlla fina entre el que és d'un rol, el que és del centre i la configuració. */
+.rail__separador {
+  flex: none;
+  width: 48px;
+  height: 1px;
+  margin: 8px 0;
+  background: var(--contorn);
 }
 
 .rail__item {
-  width: 80px;
+  width: 100%;
+  max-width: 80px;
+  flex: none;
   min-height: 56px;
   padding: 4px 0;
   display: flex;
@@ -444,6 +439,38 @@ textarea {
   color: var(--sobre-contenidor-primari);
 }
 
+/* Pestanyes de dins d'una secció (Coordinació, Configuració): una sola entrada al rail. */
+.pestanyes {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--contorn);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.pestanya {
+  flex: none;
+  padding: 10px 16px;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--radi-petit) var(--radi-petit) 0 0;
+  color: var(--text-suau);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pestanya:hover {
+  background: var(--superficie-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.pestanya[aria-current="page"] {
+  border-bottom-color: var(--primari);
+  color: var(--primari-text);
+}
+
 .principal {
   min-width: 0;
   padding: 24px 24px 96px;
@@ -480,7 +507,7 @@ textarea {
     overflow: visible;
   }
 
-  .rail__grup {
+  .rail__separador {
     display: none;
   }
 
@@ -488,6 +515,32 @@ textarea {
     flex: 1 1 0;
     width: auto;
     min-width: 0;
+    max-width: none;
+  }
+
+  /* Amb més de cinc entrades els noms no hi caben: es veu només el de la pantalla on ets. */
+  .rail--ple .rail__item:not([aria-current="page"]) > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .rail--ple .rail__item[aria-current="page"] {
+    flex: 0 0 auto;
+    padding-inline: 6px;
+  }
+
+  /* Les pestanyes passen a dues files abans que amagar-ne cap. */
+  .pestanyes {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+
+  .pestanya {
+    padding: 8px 12px;
   }
 
   .principal {
@@ -1923,6 +1976,7 @@ textarea.entrada {
 @media print {
   .barra,
   .rail,
+  .pestanyes,
   .fab,
   .snackbar,
   .no-imprimir {

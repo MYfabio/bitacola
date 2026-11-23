@@ -417,6 +417,39 @@ try {
     }
   }
 
+  // ─── Informes de l'equip docent: l'equip del grup de Jordi (com si vingués del quadrant) i una petició a mig respondre ───
+  const GRUP_Q = "2BATX Tecnològic 2BTA";
+  const EQUIP = [
+    ["Matemàtiques", "M.Riera", montse, false], ["Física", "P.Casals", pau, false], ["Química", "N.Soler", nuria, false],
+    ["Tecnologia i Enginyeria", "J.Ferrer", jordi, false], ["Anglès", "X.Nou", null, false], ["Dibuix Tècnic", "P.Casals", pau, true],
+  ];
+  for (const [i, [materia, nom, docent, optativa]] of EQUIP.entries()) {
+    await q(`INSERT INTO equips_docents (centre_id, curs, grup, materia, nom_quadrant, clau_nom, docent_id, optativa, ordre) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [centreId, CURS, GRUP_Q, materia, nom, nom.toLowerCase().replace(/[^a-z]/g, ""), docent, optativa, i]);
+  }
+  await q(`UPDATE grups_tutoria SET grup_quadrant = $2 WHERE id = $1`, [tutoria, GRUP_Q]);
+  const alumneInforme = alumnesTutoria[1];
+  if (alumneInforme) {
+    const peticio = (await q(
+      `INSERT INTO peticions_informe (centre_id, grup_id, alumne_id, tutor_id, curs, data_entrevista, hora_entrevista, data_limit, avisos_enviats_a)
+       VALUES ($1, $2, $3, $4, $5, $6, '17:00', $7, $8) RETURNING id`,
+      [centreId, tutoria, alumneInforme, jordi, CURS, dia(fa(-6)), dia(fa(-3)), fa(1)],
+    )).rows[0].id;
+    const RESPOSTES = [
+      ["Matemàtiques", montse, "resposta", "be", "a_vegades", "assolit", ["pregunta_dubtes", "examens"], "Va millorant des de l'última prova."],
+      ["Física", pau, "resposta", "molt_be", "sempre", "notable", ["participa", "treballador"], null],
+      ["Química", nuria, "pendent", null, null, null, [], null],
+      ["Tecnologia i Enginyeria", jordi, "pendent", null, null, null, [], null],
+    ];
+    for (const [i, [materia, docent, estat, treball, deures, assoliment, observacions, nota]] of RESPOSTES.entries()) {
+      await q(
+        `INSERT INTO respostes_informe (peticio_id, centre_id, materia, docent_id, ordre, estat, treball, deures, assoliment, observacions, nota, respost_a)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [peticio, centreId, materia, docent, i, estat, treball, deures, assoliment, observacions, nota, estat === "pendent" ? null : fa(0, 2)],
+      );
+    }
+  }
+
   await q("COMMIT");
   const n = GRUPS.reduce((s, g) => s + g.alumnes.length, 0);
   console.log(`${CENTRE.nom} sembrat: ${GRUPS.length} grups, ${n} treballs, ${usuaris.size} persones (curs ${CURS}).`);

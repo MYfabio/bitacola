@@ -43,13 +43,13 @@ Con una cuenta de administrador del centro, en el mismo proyecto de Google Cloud
 ### 1.1 Vertex AI
 
 1. En [console.cloud.google.com](https://console.cloud.google.com), comprobad que el proyecto tiene una **cuenta de facturación** asociada. Vertex AI no funciona sin ella.
-2. *APIs y servicios → Biblioteca*: activad **Vertex AI API** (`aiplatform.googleapis.com`). Si aún no lo están, activad también **Google Classroom API** y **Google Drive API**.
+2. *APIs y servicios → Biblioteca*: activad **Vertex AI API** (`aiplatform.googleapis.com`; en la consola nueva aparece como **Agent Platform API**). Si aún no lo están, activad también **Google Classroom API** y **Google Drive API**.
 
 ### 1.2 Cuenta de servicio
 
 1. *IAM y administración → Cuentas de servicio → Crear cuenta de servicio*:
    - Nombre: `bitacola-vertex-ia`
-   - Rol: **Usuario de Vertex AI** (`roles/aiplatform.user`). Ningún otro.
+   - Rol: **Usuario de Vertex AI** (`roles/aiplatform.user`; en la consola nueva se llama **Usuario de Agent Platform**). Ningún otro.
 2. Dentro de la cuenta: *Claves → Agregar clave → Crear clave nueva → JSON*. Se descarga un fichero `.json`.
 3. Guardadlo como `vertex-sa.json`. No lo enviéis por correo ni por chat: se copia directamente al servidor (fase 3).
 
@@ -228,7 +228,8 @@ Desde un ordenador de aula:
 | El navegador avisa de que el certificado no es seguro | Con `intern` o `fitxers`, la raíz no está instalada en ese equipo | Instalad la raíz (fase 2) o pasad a `cloudflare` |
 | Google dice `redirect_uri_mismatch` | Las URI del cliente OAuth no coinciden con `SITE_URL` | Revisad que estén las dos URI de la fase 1.3, con `https` y sin barra final |
 | Un alumno ve «acceso bloqueado» al entrar | La app no está marcada como de confianza para menores | Fase 1.3, punto 5 |
-| La IA da error y `prova-vertex` dice 403 | Falta el rol de la cuenta de servicio o la API no está activada | Fases 1.1 y 1.2 |
+| La IA da error y `prova-vertex` dice 403 y habla de *billing* | El proyecto no tiene cuenta de facturación vinculada (la API se puede activar sin ella, pero no responde) | Fase 1.1, punto 1 |
+| La IA da error y `prova-vertex` dice 403 | Falta el rol de la cuenta de servicio o la API no está activada. En la consola el rol ahora se llama **Usuario de Agent Platform** (antes «Usuario de Vertex AI») | Fases 1.1 y 1.2 |
 | La IA da error y `prova-vertex` dice 404 | El modelo no está en esa región o se ha retirado | Fase 3.5 |
 | `prova-vertex` no encuentra el fichero de credenciales | Permisos de `secrets/vertex-sa.json` | Fase 3.3 (`chown 1000:1000` y `chmod 400`) |
 | La recogida nocturna no hace nada | El crontab no se ejecuta o la hora del servidor no es la correcta | Mirad `/opt/bitacola/tasques.log` y `timedatectl` |

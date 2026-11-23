@@ -59,6 +59,11 @@ export function promptTutoria(): PromptAgent {
   return { agent: "TUTORIA_REDACCIO", versio: "tutoria-redaccio.v1", sistema: llegeix("tutoria-redaccio.v1.txt") };
 }
 
+/** Resum de les respostes de l'equip docent per preparar una entrevista amb la família (23-11-2026). */
+export function promptInforme(): PromptAgent {
+  return { agent: "INFORME_FAMILIA", versio: "informe-familia.v1", sistema: llegeix("informe-familia.v1.txt") };
+}
+
 export function promptA1(tipus: TipusTreball): PromptAgent {
   const a1 = llegeix("a1.v2.txt").replace("{{TIPUS}}", NOM_TIPUS[tipus]).replace("{{FASES}}", fasesDe(tipus).join(", "));
   return { agent: "A1", versio: `${VERSIO_COMU}+a1.v2`, sistema: `${llegeix("comu.v2.txt")}\n\n${a1}` };

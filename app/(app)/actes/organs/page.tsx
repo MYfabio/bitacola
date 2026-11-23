@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Avisos } from "@/components/Avisos";
+import { PestanyesSeccio } from "@/components/PestanyesSeccio";
 import { Icona } from "@/components/Icona";
 import { TIPUS_ORGAN, urlCarpetaDrive } from "@/lib/actes/domini";
-import { googleConfigurat, teScopeCalendar } from "@/lib/auth/google";
+import { googleConfigurat, teScopeCalendar, teScopeCorreu } from "@/lib/auth/google";
 import { requerirRol } from "@/lib/auth/sessio";
 import { compteDriveDe, membresDe, scopesCompteDrive } from "@/lib/db/actes";
 import { pool } from "@/lib/db/client";
@@ -33,9 +34,11 @@ export default async function Organs({ searchParams }: { searchParams: Promise<{
   const membres = new Map(await Promise.all(organs.map(async (o) => [o.id, await membresDe(db, sessio.centre.id, o.id)] as const)));
   const actiu = compte?.estat === "activa";
   const ambCalendar = teScopeCalendar(scopes);
+  const ambCorreu = teScopeCorreu(scopes);
 
   return (
     <div className="contingut contingut--estret">
+      <PestanyesSeccio seccio="configuracio" actual="/actes/organs" rols={sessio.usuari.rols} t={t} />
       <Avisos params={params} t={t} />
       <div className="pila pila--estreta">
         <h1>{t("organs.titol")}</h1>
@@ -53,6 +56,11 @@ export default async function Organs({ searchParams }: { searchParams: Promise<{
           ambCalendar
             ? <p className="avis avis--verd"><Icona nom="calendar_today" /><span>{t("organs.drive.calendar_si")}</span></p>
             : <p className="avis avis--ambre"><Icona nom="calendar_today" /><span>{t("organs.drive.calendar_no")}</span></p>
+        ) : null}
+        {actiu ? (
+          ambCorreu
+            ? <p className="avis avis--verd"><Icona nom="chat" /><span>{t("organs.drive.correu_si")}</span></p>
+            : <p className="avis avis--ambre"><Icona nom="chat" /><span>{t("organs.drive.correu_no")}</span></p>
         ) : null}
         <details className="ajuda__pregunta" open={!compte}>
           <summary>{t("organs.drive.com")}<Icona nom="keyboard_arrow_down" mida="petita" /></summary>

@@ -98,6 +98,43 @@ export function demoA1(document: string, fases: readonly Fase[] = FASES_TR): Sor
   };
 }
 
+// ─── Informes de l'equip docent (demostració) ────────────────────────────
+
+/**
+ * Resum de demostració: llegeix les línies «Matèria: … | Treball a classe: … |
+ * Observacions: …» i agrupa per matèria el que va bé i el que cal millorar.
+ * Sense cap crida externa.
+ */
+export function demoInformeFamilia(document: string): { punts_forts: string[]; a_millorar: string[]; propostes: string[] } {
+  const fortes = new Map<string, string[]>();
+  const millora = new Map<string, string[]>();
+  const afegeix = (m: Map<string, string[]>, clau: string, materia: string) => m.set(clau, [...(m.get(clau) ?? []), materia]);
+  const BE = /molt bé|^bé$|muy bien|^bien$|sempre|siempre|excel|notable|participa|pregunta|treballador|trabajador|bona actitud|buena actitud|autonomia|autonomía|ha millorat|ha mejorado/i;
+  const MALAMENT = /irregular|insuficient|^mai$|^nunca$|a vegades|a veces|no assolit|no alcanzado|es distreu|se distrae|parla|habla|material|exàmens|exámenes|lliura|entrega|falta|conducta|reforç|refuerzo/i;
+  for (const linia of document.split("\n")) {
+    const parts = linia.split("|").map((p) => p.trim());
+    const materia = parts[0]?.split(":").slice(1).join(":").trim();
+    if (!materia) continue;
+    for (const part of parts.slice(1)) {
+      const [etiqueta, ...resta] = part.split(":");
+      const valors = resta.join(":").split(";").map((v) => v.trim()).filter(Boolean);
+      // La nota lliure del docent no es classifica: la demo no l'entén.
+      if (/^\s*nota\b/i.test(etiqueta ?? "")) continue;
+      for (const v of valors) {
+        if (MALAMENT.test(v)) afegeix(millora, `${etiqueta!.trim()}: ${v}`, materia);
+        else if (BE.test(v)) afegeix(fortes, `${etiqueta!.trim()}: ${v}`, materia);
+      }
+    }
+  }
+  const frases = (m: Map<string, string[]>) => [...m.entries()].sort((a, b) => b[1].length - a[1].length).slice(0, 5).map(([k, ms]) => `${k} (${ms.join(", ")})`);
+  const propostes: string[] = [];
+  if (/exàmens|exámenes/i.test(document)) propostes.push("Planificar l'estudi abans dels exàmens.");
+  if (/a vegades|a veces|^mai|nunca|lliura|entrega/im.test(document)) propostes.push("Revisar cada dia l'agenda i els deures.");
+  if (/material/i.test(document)) propostes.push("Preparar el material la nit abans.");
+  if (/falta|retard|tarde/i.test(document)) propostes.push("Parlar de l'assistència i la puntualitat.");
+  return { punts_forts: frases(fortes), a_millorar: frases(millora), propostes: propostes.slice(0, 4) };
+}
+
 // ─── Actes de reunió (demostració) ───────────────────────────────────────
 
 /**

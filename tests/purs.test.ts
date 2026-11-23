@@ -262,6 +262,16 @@ describe("entorn de producció", () => {
     expect(validaEntorn({ ...bo, GOOGLE_CLOUD_PROJECT: "" }).ok).toBe(false);
     expect(validaEntorn({ ...bo, GOOGLE_APPLICATION_CREDENTIALS: "" }).ok).toBe(false);
     expect(validaEntorn({ ...bo, IA_PROVIDER: "anthropic" }).ok).toBe(false);
+    // A Railway no hi ha disc: el JSON del compte de servei va en una variable (tal qual o en base64).
+    const compte = JSON.stringify({ type: "service_account", client_email: "ia@projecte.iam.gserviceaccount.com", private_key: "-----BEGIN PRIVATE KEY-----\\nde-mentida\\n-----END PRIVATE KEY-----\\n" });
+    expect(validaEntorn({ ...bo, GOOGLE_APPLICATION_CREDENTIALS: "", GOOGLE_CREDENTIALS_JSON: compte }).ok).toBe(true);
+    expect(validaEntorn({ ...bo, GOOGLE_APPLICATION_CREDENTIALS: "", GOOGLE_CREDENTIALS_JSON: Buffer.from(compte).toString("base64") }).ok).toBe(true);
+    const dolenta = validaEntorn({ ...bo, GOOGLE_CREDENTIALS_JSON: "{no és json" });
+    expect(dolenta.ok).toBe(false);
+    // L'error diu la variable i el motiu, mai el valor.
+    expect(dolenta.errors.join(" ")).toContain("GOOGLE_CREDENTIALS_JSON");
+    expect(dolenta.errors.join(" ")).not.toContain("no és json");
+    expect(validaEntorn({ ...bo, GOOGLE_CREDENTIALS_JSON: JSON.stringify({ type: "authorized_user", client_email: "a@b.c", private_key: "PRIVATE KEY" }) }).ok).toBe(false);
     // Les dades de menors no surten de la UE.
     expect(validaEntorn({ ...bo, GOOGLE_CLOUD_LOCATION: "global" }).errors.join(" ")).toContain("GOOGLE_CLOUD_LOCATION");
     expect(validaEntorn({ ...bo, GOOGLE_CLOUD_LOCATION: "us-central1" }).ok).toBe(false);

@@ -12,6 +12,7 @@ import { ErrorGoogle, type CursClassroom } from "@/lib/google/api";
 import { cursosDelTutor } from "@/lib/google/servei";
 import { creaT, formatData } from "@/lib/i18n";
 import { titolPagina } from "@/lib/i18n/servidor";
+import { resumInformesDelGrup } from "@/lib/serveis/informes";
 import { panellTutoria } from "@/lib/serveis/tutoria";
 import { ETAPES } from "@/lib/tutoria/domini";
 import { actualitzaGrupTutoriaAccio, esborraGrupTutoriaAccio, importaGrupTutoriaAccio } from "./accions";
@@ -42,6 +43,8 @@ export default async function Tutoria({ searchParams }: { searchParams: Promise<
     }
   }
   const driveLlest = compte?.estat === "activa" && Boolean(carpeta);
+  // La darrera petició d'informe de cada alumne, per grup.
+  const informes = new Map(await Promise.all(grups.map(async (g) => [g.grup.id, await resumInformesDelGrup(db, sessio, g.grup.id)] as const)));
 
   return (
     <div className="contingut">
@@ -90,7 +93,7 @@ export default async function Tutoria({ searchParams }: { searchParams: Promise<
           <div className="taula-embolcall">
             <table className="taula">
               <thead>
-                <tr><th>{t("tutoria.col.alumne")}</th><th>{t("tutoria.col.entrevistes")}</th><th>{t("tutoria.col.darrera")}</th><th>{t("tutoria.col.acords")}</th><th><span className="nomes-lector">{t("tutoria.col.accions")}</span></th></tr>
+                <tr><th>{t("tutoria.col.alumne")}</th><th>{t("tutoria.col.entrevistes")}</th><th>{t("tutoria.col.darrera")}</th><th>{t("tutoria.col.acords")}</th><th>{t("tutoria.col.informe")}</th><th><span className="nomes-lector">{t("tutoria.col.accions")}</span></th></tr>
               </thead>
               <tbody>
                 {alumnes.map((a) => (
@@ -100,7 +103,21 @@ export default async function Tutoria({ searchParams }: { searchParams: Promise<
                     <td>{a.darrera ? formatData(sessio.idioma, a.darrera) : "—"}</td>
                     <td className="petit">{a.darrers_acords.length ? a.darrers_acords.map((x) => t(`tutoria.acord.${x}`)).join(" · ") : "—"}</td>
                     <td>
+                      {(() => {
+                        const inf = informes.get(grup.id)?.get(a.alumne_id);
+                        const enllac = `/tutor/tutoria/informe?grup=${grup.id}&alumne=${a.alumne_id}`;
+                        if (inf?.estat === "oberta") {
+                          return <Link href={enllac} className={`estat ${inf.respostes === inf.total ? "estat--verd" : "estat--ambre"}`} title={t("tutoria.informe.obert")}>{t("tutoria.informe.respostes", { n: inf.respostes, total: inf.total })}</Link>;
+                        }
+                        if (inf?.estat === "desada" && inf.drive_url) {
+                          return <a href={inf.drive_url} target="_blank" rel="noopener noreferrer" className="estat estat--verd">{t("tutoria.informe.desat", { data: formatData(sessio.idioma, inf.data_entrevista, { day: "numeric", month: "short" }) })}</a>;
+                        }
+                        return <span className="suau">—</span>;
+                      })()}
+                    </td>
+                    <td>
                       <div className="fila" style={{ justifyContent: "flex-end", flexWrap: "nowrap" }}>
+                        <Link href={`/tutor/tutoria/informe?grup=${grup.id}&alumne=${a.alumne_id}`} className="boto boto--icona" aria-label={t("tutoria.informe.prepara", { nom: a.nom || a.correu })} title={t("tutoria.informe.prepara", { nom: a.nom || a.correu })}><Icona nom="fact_check" /></Link>
                         {a.drive_url ? <a href={a.drive_url} target="_blank" rel="noopener noreferrer" className="boto boto--icona" aria-label={t("tutoria.obre_document", { nom: a.nom })} title={t("tutoria.obre_document", { nom: a.nom })}><Icona nom="description" /></a> : null}
                         <Link href={`/tutor/tutoria/entrevista?grup=${grup.id}&alumne=${a.alumne_id}`} className="boto boto--tonal"><Icona nom="add" />{t("tutoria.nova")}</Link>
                       </div>
