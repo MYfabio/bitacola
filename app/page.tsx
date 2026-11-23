@@ -5,6 +5,22 @@ import { Icona, type NomIcona } from "@/components/Icona";
 import { camiInicial, demoActiva, getSessio, idiomaPublic } from "@/lib/auth/sessio";
 import { creaT, type Clau } from "@/lib/i18n";
 
+/** Les dues coses que resol Bitàcola: és el primer que ha de quedar clar. */
+const PILARS: { clau: "governanca" | "burocracia"; icona: NomIcona; color?: string }[] = [
+  { clau: "governanca", icona: "verified_user" },
+  { clau: "burocracia", icona: "task_alt", color: "medalla--verd" },
+];
+
+/** Les regles de l'ús de la IA que valen per a tots els mòduls. */
+const GOVERNANCA: { clau: "transparencia" | "criteris" | "persones" | "dades" | "limits" | "centre"; icona: NomIcona }[] = [
+  { clau: "transparencia", icona: "visibility" },
+  { clau: "criteris", icona: "explore" },
+  { clau: "persones", icona: "person" },
+  { clau: "dades", icona: "shield_person" },
+  { clau: "limits", icona: "lock" },
+  { clau: "centre", icona: "monitoring" },
+];
+
 const PASSOS: { titol: Clau; text: Clau }[] = [
   { titol: "landing.pas1.titol", text: "landing.pas1.text" },
   { titol: "landing.pas2.titol", text: "landing.pas2.text" },
@@ -12,17 +28,19 @@ const PASSOS: { titol: Clau; text: Clau }[] = [
   { titol: "landing.pas4.titol", text: "landing.pas4.text" },
 ];
 
-/** El que Bitàcola fa per al professorat, a més del registre de l'alumnat. */
-const PROFESSORAT: { clau: "actes" | "tutoria" | "informes" | "centre" | "google" | "privacitat"; icona: NomIcona }[] = [
+/** La feina del professorat que Bitàcola fa més curta. */
+const PROFESSORAT: { clau: "actes" | "tutoria" | "informes" | "google"; icona: NomIcona }[] = [
   { clau: "actes", icona: "history_edu" },
   { clau: "tutoria", icona: "chat" },
   { clau: "informes", icona: "fact_check" },
-  { clau: "centre", icona: "monitoring" },
   { clau: "google", icona: "folder" },
-  { clau: "privacitat", icona: "shield_person" },
 ];
 
-/** Portada: què resol, per a qui és i el botó d'accés a dalt. Qui ja té sessió va directe a la seva pantalla. */
+/**
+ * Portada: què és Bitàcola (governar l'ús de la IA al centre i treure
+ * burocràcia al professorat), com ho fa i el botó d'accés a dalt. Qui ja té
+ * sessió va directe a la seva pantalla.
+ */
 export default async function Portada() {
   const sessio = await getSessio();
   if (sessio) redirect(camiInicial(sessio.usuari.rols));
@@ -48,6 +66,44 @@ export default async function Portada() {
         </picture>
       </section>
 
+      <section className="pila" aria-labelledby="que-es">
+        <div className="pila pila--estreta">
+          <p className="avantitol">{t("landing.que.avantitol")}</p>
+          <h2 id="que-es" className="portada__titol">{t("landing.que.titol")}</h2>
+        </div>
+        <div className="graella graella--2">
+          {PILARS.map((p) => (
+            <div key={p.clau} className="targeta pila">
+              <span className={`medalla${p.color ? ` ${p.color}` : ""}`}><Icona nom={p.icona} /></span>
+              <h3 className="portada__pilar">{t(`landing.que.${p.clau}.titol`)}</h3>
+              <p className="gran suau">{t(`landing.que.${p.clau}.text`)}</p>
+              <ul className="portada__punts">
+                {(["p1", "p2", "p3"] as const).map((n) => (
+                  <li key={n}><Icona nom="check" />{t(`landing.que.${p.clau}.${n}`)}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="pila" aria-labelledby="governanca">
+        <div className="pila pila--estreta">
+          <p className="avantitol">{t("landing.gov.avantitol")}</p>
+          <h2 id="governanca" className="portada__titol">{t("landing.gov.titol")}</h2>
+          <p className="gran suau">{t("landing.gov.text")}</p>
+        </div>
+        <div className="graella graella--2">
+          {GOVERNANCA.map((g) => (
+            <div key={g.clau} className="targeta pila">
+              <span className="medalla"><Icona nom={g.icona} /></span>
+              <h3>{t(`landing.gov.${g.clau}.titol`)}</h3>
+              <p className="suau">{t(`landing.gov.${g.clau}.text`)}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="pila" aria-labelledby="com-funciona">
         <h2 id="com-funciona">{t("landing.com.titol")}</h2>
         <ol className="recorregut">
@@ -61,16 +117,16 @@ export default async function Portada() {
         </ol>
       </section>
 
-      <section className="pila" aria-labelledby="per-al-professorat">
+      <section className="pila" aria-labelledby="menys-burocracia">
         <div className="pila pila--estreta">
           <p className="avantitol">{t("landing.prof.avantitol")}</p>
-          <h2 id="per-al-professorat">{t("landing.prof.titol")}</h2>
+          <h2 id="menys-burocracia" className="portada__titol">{t("landing.prof.titol")}</h2>
           <p className="gran suau">{t("landing.prof.text")}</p>
         </div>
-        <div className="graella graella--2">
+        <div className="graella">
           {PROFESSORAT.map((p) => (
             <div key={p.clau} className="targeta pila">
-              <span className="medalla"><Icona nom={p.icona} /></span>
+              <span className="medalla medalla--verd"><Icona nom={p.icona} /></span>
               <h3>{t(`landing.prof.${p.clau}.titol`)}</h3>
               <p className="suau">{t(`landing.prof.${p.clau}.text`)}</p>
             </div>

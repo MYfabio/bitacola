@@ -1535,6 +1535,42 @@ textarea.entrada {
   color: var(--primari-text);
 }
 
+/* Títols de secció de la portada, una mica més grans que un h2 de dins de l'app. */
+.portada__titol {
+  font-size: 28px;
+  line-height: 36px;
+  max-width: 760px;
+}
+
+.portada__pilar {
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+}
+
+/* Tres punts curts sota cada pilar, amb una marca en lloc del pic de llista. */
+.portada__punts {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--contorn);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.portada__punts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.portada__punts svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--primari-text);
+}
+
 /* Recorregut de quatre passos, separats per línies fines com a Workspace. */
 .recorregut {
   list-style: none;
