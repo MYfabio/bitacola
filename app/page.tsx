@@ -1,169 +1,128 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PaginaPublica } from "@/components/CapcaleraPublica";
+import { DibuixPortada, type NomDibuix } from "@/components/DibuixPortada";
 import { Icona, type NomIcona } from "@/components/Icona";
 import { camiInicial, demoActiva, getSessio, idiomaPublic } from "@/lib/auth/sessio";
-import { creaT, type Clau } from "@/lib/i18n";
+import { creaT } from "@/lib/i18n";
 
-/** Les dues coses que resol Bitàcola: és el primer que ha de quedar clar. */
-const PILARS: { clau: "governanca" | "burocracia"; icona: NomIcona; color?: string }[] = [
-  { clau: "governanca", icona: "verified_user" },
-  { clau: "burocracia", icona: "task_alt", color: "medalla--verd" },
+/** Què fa Bitàcola, en quatre idees: un dibuix i una frase curta cadascuna. */
+const IDEES: { clau: NomDibuix; color: "blau" | "verd" | "lila" | "ambre" }[] = [
+  { clau: "ia", color: "blau" },
+  { clau: "actes", color: "verd" },
+  { clau: "tutoria", color: "lila" },
+  { clau: "cerca", color: "ambre" },
 ];
 
-/** Les regles de l'ús de la IA que valen per a tots els mòduls. */
-const GOVERNANCA: { clau: "transparencia" | "criteris" | "persones" | "dades" | "limits" | "centre"; icona: NomIcona }[] = [
-  { clau: "transparencia", icona: "visibility" },
-  { clau: "criteris", icona: "explore" },
-  { clau: "persones", icona: "person" },
+const QUI: { clau: "alumnat" | "tutors" | "caps" | "direccio"; icona: NomIcona }[] = [
+  { clau: "alumnat", icona: "school" },
+  { clau: "tutors", icona: "group" },
+  { clau: "caps", icona: "history_edu" },
+  { clau: "direccio", icona: "monitoring" },
+];
+
+const CONFIA: { clau: "persona" | "detector" | "dades"; icona: NomIcona }[] = [
+  { clau: "persona", icona: "person" },
+  { clau: "detector", icona: "visibility" },
   { clau: "dades", icona: "shield_person" },
-  { clau: "limits", icona: "lock" },
-  { clau: "centre", icona: "monitoring" },
 ];
 
-const PASSOS: { titol: Clau; text: Clau }[] = [
-  { titol: "landing.pas1.titol", text: "landing.pas1.text" },
-  { titol: "landing.pas2.titol", text: "landing.pas2.text" },
-  { titol: "landing.pas3.titol", text: "landing.pas3.text" },
-  { titol: "landing.pas4.titol", text: "landing.pas4.text" },
-];
-
-/** La feina del professorat que Bitàcola fa més curta. */
-const PROFESSORAT: { clau: "actes" | "tutoria" | "informes" | "google"; icona: NomIcona }[] = [
-  { clau: "actes", icona: "history_edu" },
-  { clau: "tutoria", icona: "chat" },
-  { clau: "informes", icona: "fact_check" },
-  { clau: "google", icona: "folder" },
-];
+/** El detall, plegat al final per a qui el vulgui llegir. */
+const REGLES = ["transparencia", "criteris", "persones", "dades", "limits", "centre"] as const;
+const NO_FA = ["detector", "notes", "declarar", "sessio"] as const;
 
 /**
- * Portada: què és Bitàcola (governar l'ús de la IA al centre i treure
- * burocràcia al professorat), com ho fa i el botó d'accés a dalt. Qui ja té
- * sessió va directe a la seva pantalla.
+ * Portada: poques idees, un dibuix per idea i frases curtes. Què és Bitàcola
+ * (governar l'ús de la IA al centre i treure burocràcia al professorat), per a
+ * qui és i la porta de la demo. El detall queda plegat al final i a l'ajuda.
+ * Qui ja té sessió va directe a la seva pantalla.
  */
 export default async function Portada() {
   const sessio = await getSessio();
   if (sessio) redirect(camiInicial(sessio.usuari.rols));
   const t = creaT(await idiomaPublic());
+  const demo = demoActiva();
   return (
-    <PaginaPublica t={t}>
-      <section className="heroi">
-        <div className="heroi__text">
-          <p className="avantitol">{t("landing.kicker")}</p>
-          <h1 className="heroi__titol">
-            {t("landing.heroi.abans")} <em>{t("landing.heroi.destacat")}</em>.
-          </h1>
-          <p className="gran suau">{t("landing.heroi.text")}</p>
-          <div className="fila">
-            <Link href="/entra" className="boto boto--ple">{t("landing.entra")}</Link>
-            {demoActiva() ? <Link href="/demo" className="boto boto--tonal">{t("landing.demo")}</Link> : null}
+    <PaginaPublica t={t} ambDemo={demo}>
+      <div className="portada">
+        <section className="heroi">
+          <div className="heroi__text">
+            <h1 className="heroi__titol">
+              {t("landing.heroi.abans")} <em>{t("landing.heroi.destacat")}</em>.
+            </h1>
+            <p className="gran suau">{t("landing.heroi.text")}</p>
+            <div className="fila">
+              <Link href="/entra" className="boto boto--ple">{t("landing.entra")}</Link>
+              {demo ? <Link href="/demo" className="boto boto--tonal">{t("landing.demo")}</Link> : null}
+            </div>
           </div>
-          <p className="suau petit">{t("landing.heroi.garantia")} {t("landing.workspace")}</p>
-        </div>
-        <picture>
-          <source media="(max-width: 760px)" srcSet="/marca/benvinguda-640.webp" />
-          <img src="/marca/benvinguda-1200.webp" alt={t("landing.imatge")} width={1200} height={722} />
-        </picture>
-      </section>
+          <picture>
+            <source media="(max-width: 760px)" srcSet="/marca/benvinguda-640.webp" />
+            <img src="/marca/benvinguda-1200.webp" alt={t("landing.imatge")} width={1200} height={722} />
+          </picture>
+        </section>
 
-      <section className="pila" aria-labelledby="que-es">
-        <div className="pila pila--estreta">
-          <p className="avantitol">{t("landing.que.avantitol")}</p>
-          <h2 id="que-es" className="portada__titol">{t("landing.que.titol")}</h2>
-        </div>
-        <div className="graella graella--2">
-          {PILARS.map((p) => (
-            <div key={p.clau} className="targeta pila">
-              <span className={`medalla${p.color ? ` ${p.color}` : ""}`}><Icona nom={p.icona} /></span>
-              <h3 className="portada__pilar">{t(`landing.que.${p.clau}.titol`)}</h3>
-              <p className="gran suau">{t(`landing.que.${p.clau}.text`)}</p>
-              <ul className="portada__punts">
-                {(["p1", "p2", "p3"] as const).map((n) => (
-                  <li key={n}><Icona nom="check" />{t(`landing.que.${p.clau}.${n}`)}</li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="portada__bloc" aria-labelledby="idees">
+          <h2 id="idees" className="portada__h2">{t("landing.idees.titol")}</h2>
+          <div className="idees">
+            {IDEES.map((i) => (
+              <article key={i.clau} className="idea">
+                <div className={`idea__dibuix idea__dibuix--${i.color}`}><DibuixPortada nom={i.clau} /></div>
+                <h3>{t(`landing.idea.${i.clau}.titol`)}</h3>
+                <p className="suau">{t(`landing.idea.${i.clau}.text`)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
 
-      <section className="pila" aria-labelledby="governanca">
-        <div className="pila pila--estreta">
-          <p className="avantitol">{t("landing.gov.avantitol")}</p>
-          <h2 id="governanca" className="portada__titol">{t("landing.gov.titol")}</h2>
-          <p className="gran suau">{t("landing.gov.text")}</p>
-        </div>
-        <div className="graella graella--2">
-          {GOVERNANCA.map((g) => (
-            <div key={g.clau} className="targeta pila">
-              <span className="medalla"><Icona nom={g.icona} /></span>
-              <h3>{t(`landing.gov.${g.clau}.titol`)}</h3>
-              <p className="suau">{t(`landing.gov.${g.clau}.text`)}</p>
-            </div>
-          ))}
-        </div>
-      </section>
+        <section className="portada__bloc" aria-labelledby="qui">
+          <h2 id="qui" className="portada__h2">{t("landing.qui.titol")}</h2>
+          <ul className="qui">
+            {QUI.map((q) => (
+              <li key={q.clau}>
+                <span className="medalla" aria-hidden="true"><Icona nom={q.icona} /></span>
+                <div>
+                  <strong>{t(`landing.qui.${q.clau}.titol`)}</strong>
+                  <span className="suau">{t(`landing.qui.${q.clau}.text`)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section className="pila" aria-labelledby="com-funciona">
-        <h2 id="com-funciona">{t("landing.com.titol")}</h2>
-        <ol className="recorregut">
-          {PASSOS.map((p, i) => (
-            <li key={p.titol}>
-              <span className="recorregut__num">{String(i + 1).padStart(2, "0")}</span>
-              <h3>{t(p.titol)}</h3>
-              <p className="suau">{t(p.text)}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="pila" aria-labelledby="menys-burocracia">
-        <div className="pila pila--estreta">
-          <p className="avantitol">{t("landing.prof.avantitol")}</p>
-          <h2 id="menys-burocracia" className="portada__titol">{t("landing.prof.titol")}</h2>
-          <p className="gran suau">{t("landing.prof.text")}</p>
-        </div>
-        <div className="graella">
-          {PROFESSORAT.map((p) => (
-            <div key={p.clau} className="targeta pila">
-              <span className="medalla medalla--verd"><Icona nom={p.icona} /></span>
-              <h3>{t(`landing.prof.${p.clau}.titol`)}</h3>
-              <p className="suau">{t(`landing.prof.${p.clau}.text`)}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="graella graella--2">
-        <div className="targeta pila">
-          <h2>{t("landing.problema.titol")}</h2>
-          <p className="gran">{t("landing.problema.text")}</p>
-        </div>
-        <div className="targeta pila">
-          <h2>{t("landing.etapa.titol")}</h2>
-          <p className="gran">{t("landing.etapa.text")}</p>
-        </div>
-      </section>
-
-      <section className="targeta targeta--seguent pila">
-        <h2>{t("landing.comenca.titol")}</h2>
-        <p className="gran">{t("landing.comenca.text")}</p>
-      </section>
-
-      <section className="targeta pila">
-        <h2>{t("landing.limits.titol")}</h2>
-        <ul className="pila pila--estreta" style={{ margin: 0, paddingLeft: 20 }}>
-          <li>{t("landing.limits.detector")}</li>
-          <li>{t("landing.limits.notes")}</li>
-          <li>{t("landing.limits.declarar")}</li>
-          <li>{t("landing.limits.sessio")}</li>
+        <ul className="confia">
+          {CONFIA.map((c) => <li key={c.clau}><Icona nom={c.icona} />{t(`landing.confia.${c.clau}`)}</li>)}
         </ul>
-      </section>
 
-      <section className="tancament">
-        <h2>{t("landing.final.titol")}</h2>
-        <p className="gran suau">{t("landing.final.text")}</p>
-      </section>
+        {demo ? (
+          <section className="portada__demo" aria-labelledby="porta-demo">
+            <div>
+              <h2 id="porta-demo">{t("landing.demo.titol")}</h2>
+              <p className="gran suau">{t("landing.demo.text")}</p>
+            </div>
+            <Link href="/demo" className="boto boto--ple"><Icona nom="explore" />{t("landing.demo")}</Link>
+          </section>
+        ) : null}
+
+        <div className="portada__mes">
+          <details>
+            <summary>{t("landing.mes.titol")}<Icona nom="keyboard_arrow_down" mida="petita" /></summary>
+            <dl>
+              {REGLES.map((r) => (
+                <div key={r}>
+                  <dt>{t(`landing.gov.${r}.titol`)}</dt>
+                  <dd className="suau">{t(`landing.gov.${r}.text`)}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>{t("landing.limits.titol")}</dt>
+                {NO_FA.map((n) => <dd key={n} className="suau">{t(`landing.limits.${n}`)}</dd>)}
+              </div>
+            </dl>
+          </details>
+          <Link href="/ajuda">{t("landing.mes.ajuda")}</Link>
+        </div>
+      </div>
     </PaginaPublica>
   );
 }

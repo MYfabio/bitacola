@@ -32,6 +32,9 @@
   --sobre-vermell: #a50e0e;
   --contenidor-blau: #e8f0fe;
   --sobre-blau: #174ea6;
+  /* Lila de la il·lustració de l'entrada: només per als dibuixos de la portada. */
+  --lila: #7c6ae6;
+  --contenidor-lila: #ebe7ff;
   /* Verd blavós del logotip: només per destacar el pas següent. */
   --verd-blau: #12a08a;
 
@@ -83,6 +86,8 @@
     --sobre-vermell: #f9dedc;
     --contenidor-blau: #0842a0;
     --sobre-blau: #d3e3fd;
+    --lila: #c5b9ff;
+    --contenidor-lila: #3b3078;
     --verd-blau: #5fd4bf;
 
     --inversa: #e3e3e3;
@@ -707,6 +712,11 @@ textarea {
 
   .barra .barra__cerca-mobil {
     display: inline-flex;
+  }
+
+  /* La porta de la demo ja és a la portada, just a sota: a la barra no hi cap. */
+  .barra .barra__demo {
+    display: none;
   }
 
   /* Al mòbil la barra va justa: l'ajuda ja és al menú del compte i l'idioma queda només amb la icona. */
@@ -1688,121 +1698,235 @@ textarea.entrada {
   gap: 20px;
 }
 
-.avantitol {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--primari-text);
-  font-size: 13px;
-  line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.avantitol::before {
-  content: "";
-  width: 24px;
-  height: 2px;
-  background: var(--ambre);
-}
-
 .heroi__titol em {
   font-style: normal;
   color: var(--primari-text);
 }
 
-/* Títols de secció de la portada, una mica més grans que un h2 de dins de l'app. */
-.portada__titol {
-  font-size: 28px;
-  line-height: 36px;
-  max-width: 760px;
-}
-
-.portada__pilar {
-  font-size: 22px;
-  line-height: 28px;
-  font-weight: 400;
-}
-
-/* Tres punts curts sota cada pilar, amb una marca en lloc del pic de llista. */
-.portada__punts {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 16px 0 0;
-  border-top: 1px solid var(--contorn);
+/* Portada: poques idees, un dibuix per idea i molt d'aire entre blocs. */
+.portada {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 88px;
 }
 
-.portada__punts li {
+.portada__bloc {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  flex-direction: column;
+  gap: 36px;
 }
 
-.portada__punts svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--primari-text);
+.portada__h2 {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+  text-align: center;
 }
 
-/* Recorregut de quatre passos, separats per línies fines com a Workspace. */
-.recorregut {
-  list-style: none;
-  margin: 0;
-  padding: 24px 0;
+.idees {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-top: 1px solid var(--contorn);
-  border-bottom: 1px solid var(--contorn);
+  gap: 24px;
 }
 
-.recorregut li {
-  padding: 0 24px;
-  border-left: 1px solid var(--contorn);
+.idea {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.recorregut li:first-child {
-  padding-left: 0;
-  border-left: 0;
-}
-
-.recorregut__num {
-  color: var(--primari-text);
-  font-size: 12px;
+.idea h3 {
+  margin-top: 14px;
+  font-size: 20px;
+  line-height: 28px;
   font-weight: 500;
-  letter-spacing: 0.08em;
 }
 
-.tancament {
-  max-width: 760px;
-  margin: 0 auto;
-  text-align: center;
+/* El dibuix de cada idea, sobre un fons suau del seu color. */
+.idea__dibuix {
+  aspect-ratio: 16 / 11;
+  border-radius: 28px;
+  overflow: hidden;
+}
+
+.idea__dibuix svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.idea__dibuix--blau {
+  background: var(--contenidor-blau);
+}
+
+.idea__dibuix--verd {
+  background: var(--contenidor-verd);
+}
+
+.idea__dibuix--lila {
+  background: var(--contenidor-lila);
+}
+
+.idea__dibuix--ambre {
+  background: var(--contenidor-ambre);
+}
+
+/* Per a qui és: una fila, sense targetes. */
+.qui {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.qui li {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 14px;
 }
 
-.tancament h2 {
+.qui strong {
+  display: block;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 26px;
+}
+
+/* Les tres garanties, en una sola franja. */
+.confia {
+  list-style: none;
+  margin: 0;
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  border-radius: 28px;
+  background: var(--superficie-2);
+}
+
+.confia li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 17px;
+  line-height: 26px;
+}
+
+.confia .icona {
+  margin-top: 1px;
+  color: var(--primari-text);
+}
+
+.portada__demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 36px 40px;
+  border-radius: 28px;
+  background: var(--contenidor-primari);
+  color: var(--sobre-contenidor-primari);
+}
+
+.portada__demo h2 {
   font-size: 28px;
   line-height: 36px;
+  font-weight: 400;
+}
+
+.portada__demo .suau {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* El detall, plegat: qui el vol, l'obre. */
+.portada__mes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--contorn);
+  font-size: 14px;
+}
+
+.portada__mes details {
+  flex: 1 1 320px;
+}
+
+.portada__mes summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-suau);
+}
+
+.portada__mes summary::-webkit-details-marker {
+  display: none;
+}
+
+.portada__mes summary:hover {
+  color: var(--text);
+}
+
+.portada__mes details[open] summary .icona {
+  transform: rotate(180deg);
+}
+
+.portada__mes dl {
+  margin: 20px 0 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 40px;
+}
+
+.portada__mes dt {
+  font-weight: 500;
+  font-size: 16px;
+}
+
+.portada__mes dd {
+  margin: 4px 0 0;
+}
+
+@media (max-width: 960px) {
+  .idees,
+  .qui {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 760px) {
-  .recorregut {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+  .portada {
+    gap: 56px;
   }
 
-  .recorregut li,
-  .recorregut li:first-child {
-    padding: 0;
-    border-left: 0;
+  .portada__bloc {
+    gap: 24px;
+  }
+
+  .portada__h2 {
+    font-size: 26px;
+    line-height: 34px;
+    text-align: left;
+  }
+
+  .idees,
+  .qui,
+  .confia,
+  .portada__mes dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .confia,
+  .portada__demo {
+    padding: 24px;
   }
 }
 
