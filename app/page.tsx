@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AnimaDibuixos } from "@/components/AnimaDibuixos";
 import { PaginaPublica } from "@/components/CapcaleraPublica";
 import { DibuixPortada, type NomDibuix } from "@/components/DibuixPortada";
 import { Icona, type NomIcona } from "@/components/Icona";
@@ -63,6 +64,7 @@ export default async function Portada() {
         </section>
 
         <section className="portada__bloc" aria-labelledby="idees">
+          <AnimaDibuixos />
           <h2 id="idees" className="portada__h2">{t("landing.idees.titol")}</h2>
           <div className="idees">
             {IDEES.map((i) => (

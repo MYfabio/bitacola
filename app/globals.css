@@ -1771,6 +1771,173 @@ textarea.entrada {
   background: var(--contenidor-ambre);
 }
 
+/*
+ * Moviment dels dibuixos: cada peça entra un sol cop, per ordre (--i), quan el
+ * dibuix es veu (classe `es-veu`, que posa AnimaDibuixos). Només si hi ha
+ * JavaScript i la persona no ha demanat menys moviment; si no, queden quiets.
+ */
+.idea__dibuix :is(.d-surt, .d-llisca, .d-puja, .d-brilla) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.idea__dibuix .d-creix {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.idea__dibuix .d-traca {
+  stroke-dasharray: 1;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  /* Abans de veure's, les peces esperen amagades; per si de cas, surten soles al cap d'uns segons. */
+  .idea__dibuix:not(.es-veu) :is(.d-surt, .d-llisca, .d-puja) {
+    animation: d-espera 6s steps(1, end) both;
+  }
+
+  .idea__dibuix:not(.es-veu) .d-creix {
+    animation: d-espera-creix 6s steps(1, end) both;
+  }
+
+  .idea__dibuix:not(.es-veu) .d-traca {
+    animation: d-espera-traca 6s steps(1, end) both;
+  }
+
+  .idea__dibuix.es-veu :is(.d-surt, .d-llisca, .d-puja, .d-creix, .d-traca, .d-gira) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation-fill-mode: both;
+    animation-delay: calc(var(--i, 0) * 130ms + 200ms + var(--torn, 0ms));
+  }
+
+  .idea__dibuix.es-veu .d-surt {
+    animation-name: d-surt;
+    animation-timing-function: cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  .idea__dibuix.es-veu .d-llisca {
+    animation-name: d-llisca;
+  }
+
+  .idea__dibuix.es-veu .d-puja {
+    animation-name: d-puja;
+  }
+
+  .idea__dibuix.es-veu .d-creix {
+    animation-name: d-creix;
+    animation-duration: 0.8s;
+    animation-timing-function: steps(9, end);
+  }
+
+  .idea__dibuix.es-veu .d-traca {
+    animation-name: d-traca;
+  }
+
+  .idea__dibuix.es-veu .d-gira {
+    animation-name: d-gira;
+    animation-duration: 1.2s;
+  }
+
+  .idea__dibuix .d-parpelleja {
+    animation: d-parpelleja 1.1s steps(1, end) infinite;
+  }
+
+  .idea__dibuix .d-brilla {
+    animation: d-brilla 2.6s ease-in-out infinite alternate;
+  }
+}
+
+/* A l'escriptori els quatre dibuixos es veuen alhora: comencen un darrere l'altre, d'esquerra a dreta. */
+@media (min-width: 961px) {
+  .idea:nth-child(2) .idea__dibuix {
+    --torn: 350ms;
+  }
+
+  .idea:nth-child(3) .idea__dibuix {
+    --torn: 700ms;
+  }
+
+  .idea:nth-child(4) .idea__dibuix {
+    --torn: 1050ms;
+  }
+}
+
+@keyframes d-espera {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes d-espera-creix {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes d-espera-traca {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes d-surt {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes d-llisca {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes d-puja {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes d-creix {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes d-traca {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes d-gira {
+  from {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes d-parpelleja {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes d-brilla {
+  from {
+    opacity: 0.55;
+    transform: scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
 /* Per a qui és: una fila, sense targetes. */
 .qui {
   list-style: none;
