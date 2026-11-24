@@ -29,7 +29,7 @@ export default async function Configuracio({ searchParams }: { searchParams: Pro
           <ConsellFlotant
             id="configuracio"
             titol={t("consell.config.titol")}
-            passos={[t("ajuda.coordinacio.2"), t("ajuda.coordinacio.3"), t("ajuda.coordinacio.4")]}
+            passos={[t("ajuda.coordinacio.2"), t("ajuda.coordinacio.usuaris"), t("ajuda.coordinacio.4")]}
             ajuda={{ href: "/ajuda#coordinacio", text: t("consell.mes_ajuda") }}
           />
         </div>

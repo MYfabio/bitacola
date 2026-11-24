@@ -10,7 +10,7 @@ export function SelectorIdioma() {
   return (
     <button type="button" className="boto" onClick={() => canviaIdioma(altre)} lang={altre} title={t("comu.canvia_idioma")}>
       <Icona nom="translate" />
-      {altre === "es" ? "Castellano" : "Català"}
+      <span className="boto__etiqueta">{altre === "es" ? "Castellano" : "Català"}</span>
     </button>
   );
 }

@@ -76,7 +76,8 @@ export default async function FitxaReunio({ params, searchParams }: { params: Pr
         <section className="targeta pila">
           <div className="fila fila--entre">
             <h2>{t("actes.fitxa.resum")}</h2>
-            {r.drive_url ? <a href={r.drive_url} target="_blank" rel="noopener noreferrer" className="boto boto--tonal"><Icona nom="open_in_new" />{t("actes.obre_drive")}</a> : null}
+            {/* L'acta completa (amb noms) només per a qui la redacta; la resta en veu el resum. */}
+            {potRedactar && r.drive_url ? <a href={r.drive_url} target="_blank" rel="noopener noreferrer" className="boto boto--tonal"><Icona nom="open_in_new" />{t("actes.obre_drive")}</a> : null}
           </div>
           {r.num_presents !== null ? (
             <p className="suau">{t("actes.fitxa.assistencia", { presents: r.num_presents, excusats: r.num_excusats ?? 0, absents: r.num_absents ?? 0 })}</p>
@@ -117,7 +118,7 @@ export default async function FitxaReunio({ params, searchParams }: { params: Pr
               {r.ia_resum ? <p className="suau petit"><Icona nom="wand_stars" mida="petita" /> {t("actes.fitxa.ia_resum")}</p> : null}
             </>
           ) : <p className="suau">{t("actes.fitxa.sense_resum")}</p>}
-          {r.drive_url ? <p className="suau petit">{t("actes.fitxa.drive_permis")}</p> : null}
+          {r.drive_url ? <p className="suau petit">{t(potRedactar ? "actes.fitxa.drive_permis" : "actes.fitxa.nomes_resum")}</p> : null}
         </section>
       ) : null}
 

@@ -153,6 +153,34 @@ export async function entrevistesDe(db: Db, centreId: number, alumneId: number):
   return rows;
 }
 
+export interface EntrevistaAmbAlumne {
+  id: number;
+  alumne_id: number;
+  alumne_nom: string;
+  alumne_correu: string;
+  data: string;
+  canal: Canal;
+}
+
+/**
+ * Entrevistes d'uns alumnes concrets, per al cercador: només la data i el canal.
+ * Qui pot demanar-les (el tutor del grup) ho decideix el servei.
+ */
+export async function entrevistesDelsAlumnes(
+  db: Db, centreId: number, alumnes: number[], f: { des?: string | null; fins?: string | null; limit: number },
+): Promise<EntrevistaAmbAlumne[]> {
+  if (alumnes.length === 0) return [];
+  const { rows } = await db.query<EntrevistaAmbAlumne>(
+    `SELECT e.id, e.alumne_id, u.nom AS alumne_nom, u.correu AS alumne_correu, to_char(e.data, 'YYYY-MM-DD') AS data, e.canal
+     FROM entrevistes e JOIN usuaris u ON u.id = e.alumne_id AND u.centre_id = $1
+     WHERE e.centre_id = $1 AND e.alumne_id = ANY($2::int[])
+       AND ($3::date IS NULL OR e.data >= $3::date) AND ($4::date IS NULL OR e.data <= $4::date)
+     ORDER BY e.data DESC, e.id DESC LIMIT $5`,
+    [centreId, alumnes, f.des ?? null, f.fins ?? null, f.limit],
+  );
+  return rows;
+}
+
 export async function creaEntrevista(db: Db, centreId: number, e: Omit<Entrevista, "id">): Promise<number> {
   const { rows } = await db.query<{ id: number }>(
     `INSERT INTO entrevistes (centre_id, grup_id, alumne_id, tutor_id, curs, etapa, data, canal, interlocutors, motius, acords, acords_lliures, ia_redaccio)

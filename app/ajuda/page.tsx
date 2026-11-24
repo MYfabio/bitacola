@@ -9,7 +9,7 @@ import { titolPagina } from "@/lib/i18n/servidor";
 export const generateMetadata = titolPagina("ajuda.titol");
 
 interface Seccio {
-  id: "coordinacio" | "tutor" | "alumne" | "actes" | "google";
+  id: "coordinacio" | "tutor" | "tutoria" | "alumne" | "actes" | "informes" | "cerca" | "google";
   icona: NomIcona;
   titol: Clau;
   intro: Clau;
@@ -20,11 +20,18 @@ interface Seccio {
 const SECCIONS: Seccio[] = [
   {
     id: "coordinacio", icona: "monitoring", titol: "ajuda.coordinacio.titol", intro: "ajuda.coordinacio.intro", rol: "coordinacio",
-    passos: ["ajuda.coordinacio.1", "ajuda.coordinacio.2", "ajuda.coordinacio.3", "ajuda.coordinacio.4", "ajuda.coordinacio.5", "ajuda.coordinacio.6", "ajuda.coordinacio.7"],
+    passos: [
+      "ajuda.coordinacio.1", "ajuda.coordinacio.2", "ajuda.coordinacio.usuaris", "ajuda.coordinacio.organs", "ajuda.coordinacio.equips",
+      "ajuda.coordinacio.4", "ajuda.coordinacio.5", "ajuda.coordinacio.tutoria", "ajuda.coordinacio.6", "ajuda.coordinacio.7",
+    ],
   },
   {
     id: "tutor", icona: "group", titol: "ajuda.tutor.titol", intro: "ajuda.tutor.intro", rol: "tutor",
     passos: ["ajuda.tutor.1", "ajuda.tutor.2", "ajuda.tutor.3", "ajuda.tutor.4", "ajuda.tutor.5", "ajuda.tutor.6", "ajuda.tutor.7"],
+  },
+  {
+    id: "tutoria", icona: "chat", titol: "ajuda.tutoria.titol", intro: "ajuda.tutoria.intro", rol: "tutor",
+    passos: ["ajuda.tutoria.1", "ajuda.tutoria.2", "ajuda.tutoria.3", "ajuda.tutoria.4", "ajuda.tutoria.5", "ajuda.tutoria.6"],
   },
   {
     id: "alumne", icona: "school", titol: "ajuda.alumne.titol", intro: "ajuda.alumne.intro", rol: "alumne",
@@ -35,13 +42,21 @@ const SECCIONS: Seccio[] = [
     passos: ["ajuda.actes.1", "ajuda.actes.2", "ajuda.actes.3", "ajuda.actes.4", "ajuda.actes.5", "ajuda.actes.6"],
   },
   {
+    id: "informes", icona: "fact_check", titol: "ajuda.informes.titol", intro: "ajuda.informes.intro", rol: "docent",
+    passos: ["ajuda.informes.1", "ajuda.informes.2", "ajuda.informes.3"],
+  },
+  {
+    id: "cerca", icona: "search", titol: "ajuda.cerca.titol", intro: "ajuda.cerca.intro",
+    passos: ["ajuda.cerca.1", "ajuda.cerca.2", "ajuda.cerca.3", "ajuda.cerca.4", "ajuda.cerca.5"],
+  },
+  {
     id: "google", icona: "shield_person", titol: "ajuda.google.titol", intro: "ajuda.google.intro",
     passos: ["ajuda.google.1", "ajuda.google.2", "ajuda.google.3", "ajuda.google.4", "ajuda.google.5"],
   },
 ];
 
 const CARPETA: Clau[] = ["ajuda.tutor.carpeta.tr", "ajuda.tutor.carpeta.registre", "ajuda.tutor.carpeta.presentacio", "ajuda.tutor.carpeta.converses"];
-const PREGUNTES = [1, 2, 3, 4, 5, 6, 7] as const;
+const PREGUNTES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
 
 /**
  * Ajuda pública: com es posa en marxa Bitàcola i què fa cada rol. La pot
@@ -75,7 +90,7 @@ export default async function Ajuda() {
           <section id="ordre" className="targeta pila">
             <h2>{t("ajuda.ordre.titol")}</h2>
             <ol className="ajuda__passos">
-              {(["ajuda.ordre.1", "ajuda.ordre.2", "ajuda.ordre.3", "ajuda.ordre.4"] as const).map((c) => <li key={c}>{t(c)}</li>)}
+              {(["ajuda.ordre.1", "ajuda.ordre.2", "ajuda.ordre.3", "ajuda.ordre.4", "ajuda.ordre.5"] as const).map((c) => <li key={c}>{t(c)}</li>)}
             </ol>
           </section>
 

@@ -12,6 +12,7 @@ import { pendentsDelDocent } from "@/lib/db/informes";
 import { esProfessorat } from "@/lib/domini";
 import { GALETA_MENU, pestanyesDe } from "@/lib/menu";
 import { creaT } from "@/lib/i18n";
+import { cercaAccio } from "./cerca/accions";
 
 export const metadata = { robots: { index: false, follow: false } };
 
@@ -68,13 +69,21 @@ export default async function LayoutApp({ children }: { children: ReactNode }) {
   const ajudaDe = rols.includes("tutor") ? "tutor" : rols.includes("coordinacio") || rols.includes("admin") ? "coordinacio" : rols.includes("docent") ? "actes" : "alumne";
   return (
     <>
-      <header className="barra">
+      <header className="barra barra--app">
         <BotoMenu amagatInicial={menuAmagat} />
         <Marca href={camiInicial(rols)} />
         <span className="barra__centre">{sessio.centre.nom}</span>
+        {/* Cercador del professorat: només troba el que cadascú ja pot veure (lib/serveis/cerca.ts). */}
+        {esProfessorat(rols) ? (
+          <form action={cercaAccio} role="search" className="barra__cerca">
+            <Icona nom="search" />
+            <input type="search" name="q" placeholder={t("cerca.barra")} aria-label={t("cerca.titol")} maxLength={120} autoComplete="off" />
+          </form>
+        ) : null}
         <span className="barra__espai" />
+        {esProfessorat(rols) ? <Link href="/cerca" className="boto boto--icona barra__cerca-mobil" aria-label={t("cerca.titol")} title={t("cerca.titol")}><Icona nom="search" /></Link> : null}
         {sessio.centre.es_demo ? <Link href="/demo" className="etiqueta etiqueta--demo" title={t("demo.canvia_rol")}>{t("demo.etiqueta")}</Link> : null}
-        <Link href={`/ajuda#${ajudaDe}`} className="boto boto--icona" aria-label={t("nav.ajuda")} title={t("nav.ajuda")}><Icona nom="help" /></Link>
+        <Link href={`/ajuda#${ajudaDe}`} className="boto boto--icona barra__ajuda" aria-label={t("nav.ajuda")} title={t("nav.ajuda")}><Icona nom="help" /></Link>
         <SelectorIdioma />
         <details className="menu">
           <summary aria-label={t("comu.compte")}><span className="avatar" aria-hidden="true">{nom.charAt(0)}</span></summary>

@@ -185,12 +185,15 @@ export async function reunioPerId(db: Db, centreId: number, id: number): Promise
  * Reunions d'uns òrgans (o de tots, amb `organs = null`). Qui veu cada estat ho
  * decideix el servei; aquí només es filtra.
  */
-export async function reunionsDe(db: Db, centreId: number, f: { organs: number[] | null; curs?: string | null }): Promise<Reunio[]> {
+export async function reunionsDe(
+  db: Db, centreId: number, f: { organs: number[] | null; curs?: string | null; des?: string | null; fins?: string | null; limit?: number },
+): Promise<Reunio[]> {
   const { rows } = await db.query<Reunio>(
     `SELECT ${COLS_REUNIO} ${FROM_REUNIO}
      WHERE r.centre_id = $1 AND ($2::int[] IS NULL OR r.organ_id = ANY($2::int[])) AND ($3::text IS NULL OR r.curs = $3)
-     ORDER BY r.data DESC, r.hora_inici DESC, r.id DESC LIMIT 500`,
-    [centreId, f.organs, f.curs ?? null],
+       AND ($4::date IS NULL OR r.data >= $4::date) AND ($5::date IS NULL OR r.data <= $5::date)
+     ORDER BY r.data DESC, r.hora_inici DESC, r.id DESC LIMIT $6`,
+    [centreId, f.organs, f.curs ?? null, f.des ?? null, f.fins ?? null, f.limit ?? 500],
   );
   return rows;
 }

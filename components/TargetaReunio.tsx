@@ -6,9 +6,14 @@ import { Icona } from "./Icona";
 
 const COLOR = { convocada: "estat--blau", desada: "estat--ambre", publicada: "estat--verd" } as const;
 
-/** Una reunió a l'arxiu: òrgan, data, estat i, si ja és publicada, l'inici del resum. */
-export function TargetaReunio({ r, t, idioma }: { r: Reunio; t: T; idioma: Idioma }) {
-  const resum = r.estat === "publicada" ? r.resum?.resum_executiu ?? "" : "";
+type ReunioDeLaTargeta = Pick<Reunio, "id" | "estat" | "organ_nom" | "numero" | "curs" | "data" | "hora_inici" | "hora_fi" | "lloc" | "resum">;
+
+/**
+ * Una reunió a l'arxiu: òrgan, data, estat i, si ja és publicada, l'inici del
+ * resum. Al cercador, en lloc del resum hi va el tros on surt el que s'ha buscat.
+ */
+export function TargetaReunio({ r, t, idioma, fragment }: { r: ReunioDeLaTargeta; t: T; idioma: Idioma; fragment?: string | null }) {
+  const resum = fragment ?? (r.estat === "publicada" ? r.resum?.resum_executiu ?? "" : "");
   return (
     <Link href={`/actes/${r.id}`} className="targeta targeta--enllac">
       <span className="medalla" aria-hidden="true"><Icona nom={r.estat === "publicada" ? "history_edu" : "event"} /></span>

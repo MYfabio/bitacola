@@ -314,6 +314,152 @@ textarea {
   flex: 1;
 }
 
+/* Cercador a la barra: una caixa a l'escriptori, una icona al mòbil. */
+.barra__cerca {
+  flex: 0 1 260px;
+  min-width: 140px;
+  height: 40px;
+  margin-left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: var(--radi-ple);
+  background: var(--superficie-2);
+  color: var(--text-suau);
+}
+
+.barra__cerca .icona {
+  width: 20px;
+  height: 20px;
+}
+
+.barra__cerca:focus-within {
+  outline: 2px solid var(--primari-text);
+  background: var(--superficie);
+}
+
+.barra__cerca input {
+  /* Safari dibuixa els camps de cerca a la seva manera: es treu. */
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+
+.barra .barra__cerca-mobil {
+  display: none;
+}
+
+/* Cercador: una caixa neta, les opcions plegades i les llistes de resultats. */
+.cerca__camp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 20px;
+  border: 1px solid var(--contorn);
+  border-radius: var(--radi-ple);
+  background: var(--superficie);
+  color: var(--text-suau);
+}
+
+.cerca__camp:focus-within {
+  outline: 2px solid var(--primari-text);
+  outline-offset: -1px;
+  border-color: transparent;
+}
+
+.cerca__camp input {
+  /* Safari dibuixa els camps de cerca a la seva manera: es treu. */
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+}
+
+.cerca__mes > summary {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 8px;
+  color: var(--text-suau);
+  font-size: 13px;
+}
+
+.cerca__mes > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cerca__mes > summary:hover {
+  color: var(--text);
+}
+
+.cerca__mes[open] > summary .icona {
+  transform: rotate(180deg);
+}
+
+.cerca__opcions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 8px 8px 0;
+}
+
+.cerca__opcions > label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--text-suau);
+  font-size: 13px;
+}
+
+.cerca__opcions .entrada {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+
+.cerca__llista {
+  list-style: none;
+  margin: 0;
+  padding: 4px 8px;
+}
+
+.cerca__llista > li + li {
+  border-top: 1px solid var(--contorn);
+}
+
+.cerca__fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 8px;
+  border-radius: var(--radi-petit);
+  color: var(--text);
+}
+
+.cerca__fila:hover {
+  background: var(--superficie-2);
+  text-decoration: none;
+}
+
 .avatar {
   width: 36px;
   height: 36px;
@@ -553,6 +699,37 @@ textarea {
 
   .barra__centre {
     display: none;
+  }
+
+  .barra__cerca {
+    display: none;
+  }
+
+  .barra .barra__cerca-mobil {
+    display: inline-flex;
+  }
+
+  /* Al mòbil la barra va justa: l'ajuda ja és al menú del compte i l'idioma queda només amb la icona. */
+  .barra .barra__ajuda {
+    display: none;
+  }
+
+  .barra--app > .boto:not(.boto--icona) {
+    padding: 0 8px;
+    min-width: 40px;
+  }
+
+  .barra--app > .boto > .boto__etiqueta {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cerca__fila {
+    flex-wrap: wrap;
   }
 
   h1 {
