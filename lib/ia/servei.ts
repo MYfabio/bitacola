@@ -1,4 +1,5 @@
 import "server-only";
+import { avisarFallada } from "./fallades";
 import type { z } from "zod";
 import { esDataReal, RE_DATA, RE_HORA, TIPUS_ACORD, type ResumActa } from "@/lib/actes/domini";
 import type { Db } from "@/lib/db/tipus";
@@ -119,7 +120,9 @@ async function cridaAgent<E extends z.ZodType>(db: Db, ctx: ContextCrida, o: Cri
       });
     } catch (e) {
       if (desa) await desaTraca(db, { ...base, estat: "error", entrada, sortida });
-      throw new ErrorIa(e instanceof ErrorProveidor ? e.codi : "servei");
+      const codi = e instanceof ErrorProveidor ? e.codi : "servei";
+      if (desa && codi !== "rebutjada") avisarFallada(codi as "temps" | "servei", { proveidor: proveidor.nom, model: c.model, agent: o.prompt.agent });
+      throw new ErrorIa(codi);
     }
     entrada += r.tokensEntrada;
     sortida += r.tokensSortida;
@@ -132,6 +135,7 @@ async function cridaAgent<E extends z.ZodType>(db: Db, ctx: ContextCrida, o: Cri
     }
   }
   if (desa) await desaTraca(db, { ...base, estat: "revisio_manual", entrada, sortida });
+  if (desa) avisarFallada("format", { proveidor: proveidor.nom, model: c.model, agent: o.prompt.agent });
   throw new ErrorIa("format");
 }
 
