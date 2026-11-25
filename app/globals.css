@@ -2009,6 +2009,294 @@ textarea.entrada {
   opacity: 0.85;
 }
 
+/*
+ * Flux interactiu («Mira com funciona»): nodes units per un fil, com en una
+ * eina d'automatització. El color diu qui hi intervé: persona, IA o sistema.
+ */
+.flux {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.flux__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flux__tria {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.flux__pindola {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--contorn-fort);
+  border-radius: var(--radi-ple);
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.flux__pindola:hover {
+  background: var(--superficie-2);
+}
+
+.flux__pindola[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--contenidor-primari);
+  color: var(--sobre-contenidor-primari);
+  font-weight: 500;
+}
+
+/* El llenç: un fons de punts, com el de les eines de fluxos. */
+.flux__fila {
+  list-style: none;
+  margin: 0;
+  padding: 32px 12px 24px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-radius: 28px;
+  background-color: var(--superficie-2);
+  background-image: radial-gradient(var(--contorn) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.flux__pas {
+  position: relative;
+}
+
+.flux__pas > button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.flux__node {
+  position: relative;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  border: 1px solid var(--contorn);
+  background: var(--superficie);
+  transition: transform 0.2s;
+}
+
+.flux__node .icona {
+  width: 28px;
+  height: 28px;
+}
+
+.flux__pas--p .flux__node {
+  background: var(--contenidor-verd);
+  color: var(--sobre-verd);
+  border-color: transparent;
+}
+
+.flux__pas--ia .flux__node {
+  background: var(--contenidor-lila);
+  color: var(--lila);
+  border-color: transparent;
+}
+
+.flux__pas--g .flux__node {
+  color: var(--text-suau);
+}
+
+.flux__pas.es-actiu .flux__node,
+.flux__pas > button:focus-visible .flux__node {
+  outline: 2px solid var(--primari-text);
+  outline-offset: 3px;
+}
+
+.flux__pas > button:focus-visible {
+  outline: none;
+}
+
+.flux__pas.es-actiu .flux__node {
+  transform: scale(1.08);
+}
+
+.flux__etiqueta {
+  padding: 0 4px;
+  color: var(--text-suau);
+  font-size: 13px;
+  line-height: 18px;
+  text-align: center;
+}
+
+.flux__pas.es-actiu .flux__etiqueta {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* El fil fins al pas següent, i el punt que hi viatja quan s'executa. */
+.flux__pas:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 31px;
+  left: calc(50% + 38px);
+  width: calc(100% - 76px);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--contorn-fort);
+  opacity: 0.5;
+}
+
+.flux__pas.es-fet:not(:last-child)::after {
+  background: var(--primari-text);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flux__pas.hi-viatja:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: 27px;
+    left: calc(50% + 34px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primari-text);
+    animation: flux-viatja 0.8s ease-in-out both;
+  }
+}
+
+@keyframes flux-viatja {
+  to {
+    left: calc(150% - 44px);
+    opacity: 0;
+  }
+}
+
+.flux__detall {
+  min-height: 148px;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-radius: 24px;
+  background: var(--superficie);
+  box-shadow: var(--ombra-suau);
+}
+
+.flux__cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+}
+
+.flux__cap strong {
+  font-weight: 500;
+}
+
+.flux__compte {
+  margin-left: auto;
+  color: var(--text-suau);
+  font-size: 13px;
+}
+
+.flux__detall .icona {
+  vertical-align: -4px;
+  margin-right: 4px;
+}
+
+.flux__tipus {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radi-ple);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 500;
+}
+
+.flux__tipus--p {
+  background: var(--contenidor-verd);
+  color: var(--sobre-verd);
+}
+
+.flux__tipus--ia {
+  background: var(--contenidor-lila);
+  color: var(--lila);
+}
+
+.flux__tipus--g {
+  background: var(--superficie-2);
+  color: var(--text-suau);
+}
+
+.flux__llegenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 24px;
+  color: var(--text-suau);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  /* Al mòbil, de tres en tres: el fil no salta de fila. */
+  .flux__fila {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 24px;
+    padding: 24px 8px 20px;
+  }
+
+  .flux__node {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+  }
+
+  .flux__pas:not(:last-child)::after {
+    top: 27px;
+    left: calc(50% + 34px);
+    width: calc(100% - 68px);
+  }
+
+  .flux__pas:nth-child(3n)::after,
+  .flux__pas.hi-viatja:nth-child(3n)::before {
+    display: none;
+  }
+
+  .flux__pas.hi-viatja:not(:last-child)::before {
+    top: 23px;
+    left: calc(50% + 30px);
+  }
+
+  .flux__detall {
+    padding: 18px 20px;
+  }
+
+  .flux__llegenda {
+    justify-content: flex-start;
+  }
+}
+
 /* El detall, plegat: qui el vol, l'obre. */
 .portada__mes {
   display: flex;

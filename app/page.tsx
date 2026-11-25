@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AnimaDibuixos } from "@/components/AnimaDibuixos";
 import { PaginaPublica } from "@/components/CapcaleraPublica";
 import { DibuixPortada, type NomDibuix } from "@/components/DibuixPortada";
+import { FluxPortada, type Flux, type TextosFlux, type TipusPas } from "@/components/FluxPortada";
 import { Icona, type NomIcona } from "@/components/Icona";
 import { camiInicial, demoActiva, getSessio, idiomaPublic } from "@/lib/auth/sessio";
 import { creaT } from "@/lib/i18n";
@@ -28,6 +29,18 @@ const CONFIA: { clau: "persona" | "detector" | "dades"; icona: NomIcona }[] = [
   { clau: "dades", icona: "shield_person" },
 ];
 
+/**
+ * Els quatre processos del flux interactiu: a cada pas, qui hi intervé (una
+ * persona, la IA o un sistema) i la icona. Els textos són als diccionaris.
+ */
+const FLUXOS = [
+  { clau: "acta", passos: [["p", "event"], ["g", "calendar_today"], ["p", "edit_note"], ["ia", "wand_stars"], ["p", "task_alt"], ["g", "folder"]] },
+  { clau: "tutoria", passos: [["g", "school"], ["p", "edit_note"], ["ia", "wand_stars"], ["p", "task_alt"], ["g", "folder"], ["g", "inventory_2"]] },
+  { clau: "informe", passos: [["p", "fact_check"], ["g", "table_chart"], ["g", "mail"], ["p", "check_circle"], ["ia", "wand_stars"], ["g", "folder"]] },
+  { clau: "treball", passos: [["g", "school"], ["p", "edit_note"], ["ia", "wand_stars"], ["p", "task_alt"], ["g", "monitoring"], ["g", "lock"]] },
+] as const satisfies readonly { clau: string; passos: readonly (readonly [TipusPas, NomIcona])[] }[];
+const NUM_PAS = [1, 2, 3, 4, 5, 6] as const;
+
 /** El detall, plegat al final per a qui el vulgui llegir. */
 const REGLES = ["transparencia", "criteris", "persones", "dades", "limits", "centre"] as const;
 const NO_FA = ["detector", "notes", "declarar", "sessio"] as const;
@@ -43,6 +56,20 @@ export default async function Portada() {
   if (sessio) redirect(camiInicial(sessio.usuari.rols));
   const t = creaT(await idiomaPublic());
   const demo = demoActiva();
+  const fluxos: Flux[] = FLUXOS.map((f) => ({
+    nom: t(`landing.flux.${f.clau}.nom`),
+    passos: f.passos.map(([tipus, icona], i) => {
+      const n = NUM_PAS[i]!;
+      return { tipus, icona, etiqueta: t(`landing.flux.${f.clau}.${n}.e`), que: t(`landing.flux.${f.clau}.${n}.q`), dades: t(`landing.flux.${f.clau}.${n}.d`) };
+    }),
+  }));
+  const textosFlux: TextosFlux = {
+    tria: t("landing.flux.tria"), executa: t("landing.flux.executa"), para: t("landing.flux.para"),
+    // Els marcadors es deixen tal qual: els omple el component a cada pas.
+    pas: t("landing.flux.pas", { n: "{n}", total: "{total}" }),
+    tipus: { p: t("landing.flux.tipus.p"), ia: t("landing.flux.tipus.ia"), g: t("landing.flux.tipus.g") },
+    llegenda: { p: t("landing.flux.llegenda.p"), ia: t("landing.flux.llegenda.ia"), g: t("landing.flux.llegenda.g") },
+  };
   return (
     <PaginaPublica t={t} ambDemo={demo}>
       <div className="portada">
@@ -75,6 +102,11 @@ export default async function Portada() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="portada__bloc" aria-labelledby="com-funciona">
+          <h2 id="com-funciona" className="portada__h2">{t("landing.flux.titol")}</h2>
+          <FluxPortada fluxos={fluxos} textos={textosFlux} />
         </section>
 
         <section className="portada__bloc" aria-labelledby="qui">
