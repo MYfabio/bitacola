@@ -1,4 +1,5 @@
 import type { Idioma } from "@/config/lloc";
+import { dominiDe, enviarAvis, rolComu, rolPrincipal } from "@/lib/avisos";
 import { normalitzaCorreu, type Rol } from "@/lib/domini";
 import type { Db, Usuari } from "./tipus";
 
@@ -37,6 +38,8 @@ export async function assegurarUsuari(
       `INSERT INTO usuaris (centre_id, correu, nom, rols, google_sub) VALUES ($1, $2, $3, $4, $5) RETURNING ${COLS}`,
       [centreId, correu, dades.nom.trim(), rols, dades.google_sub ?? null],
     );
+    // Avís a aulaia.cat: domini del correu i rol comú, mai el correu ni el nom.
+    void enviarAvis({ tipus: "alta.validada", centre: dominiDe(correu), datos: { rol: rolComu(rolPrincipal(rols)) } });
     return rows[0]!;
   }
   // Els rols només pugen: importar una llista no rebaixa mai un docent.
@@ -67,7 +70,12 @@ export async function docentsDelCentre(db: Db, centreId: number): Promise<Usuari
 }
 
 export async function canviarRols(db: Db, centreId: number, usuariId: number, rols: Rol[]): Promise<void> {
+  const { rows } = await db.query<{ correu: string; rols: string[] }>(`SELECT correu, rols FROM usuaris WHERE id = $1 AND centre_id = $2`, [usuariId, centreId]);
   await db.query(`UPDATE usuaris SET rols = $3 WHERE id = $1 AND centre_id = $2`, [usuariId, centreId, rols]);
+  const abans = rows[0];
+  if (abans && rolComu(rolPrincipal(abans.rols)) !== rolComu(rolPrincipal(rols))) {
+    void enviarAvis({ tipus: "rol.canvi", centre: dominiDe(abans.correu), datos: { abans: rolComu(rolPrincipal(abans.rols)), ara: rolComu(rolPrincipal(rols)) } });
+  }
 }
 
 /** Noms de les persones properes a un treball (alumne, tutor i companys de grup), per a l'anonimitzador. */

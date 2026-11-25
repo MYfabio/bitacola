@@ -1,4 +1,5 @@
 import type { Rol } from "@/lib/domini";
+import { enviarAvis } from "@/lib/avisos";
 import type { EstatActual, Pla } from "@/lib/usuaris/pla";
 import type { Db } from "./tipus";
 
@@ -73,6 +74,13 @@ export async function aplicaPla(db: Db, centreId: number, pla: Pla): Promise<voi
   for (const b of pla.baixes) {
     await db.query(`UPDATE usuaris SET actiu = FALSE WHERE id = $1 AND centre_id = $2`, [b.usuari_id, centreId]);
   }
+  // Importació de la fulla: un sol avís per tipus, amb el recompte (mai noms ni correus).
+  const { rows: centreAvis } = await db.query<{ domini_google: string | null }>(`SELECT domini_google FROM centres WHERE id = $1`, [centreId]);
+  const domini = centreAvis[0]?.domini_google?.toLowerCase() || null;
+  const altes = pla.altes.length + pla.alumnesNous.length;
+  if (altes) void enviarAvis({ tipus: "alta.validada", centre: domini, datos: { persones: altes } });
+  if (pla.canvisRols.length) void enviarAvis({ tipus: "rol.canvi", centre: domini, datos: { persones: pla.canvisRols.length } });
+  if (pla.baixes.length) void enviarAvis({ tipus: "baixa", centre: domini, datos: { persones: pla.baixes.length } });
 
   for (const nom of pla.departamentsNous) {
     await db.query(`INSERT INTO organs (centre_id, nom, tipus) VALUES ($1, $2, 'departament') ON CONFLICT (centre_id, nom) DO NOTHING`, [centreId, nom.slice(0, 120)]);
