@@ -216,3 +216,9 @@ missatges/      ca.json i es.json
 scripts/        base de dades local, sembra, alta de centres, icones i marca
 tests/          proves
 ```
+
+## Llicència
+
+Codi obert amb llicència [GNU AGPL v3](LICENSE) o posterior. Qualsevol centre el pot fer servir, adaptar i instal·lar al seu servidor de franc. Si algú n'ofereix una versió modificada per internet, ha de publicar també el codi dels seus canvis amb la mateixa llicència.
+
+Per instal·lar-la en un centre: [docs/IMPLANTACION-SERVIDOR.md](docs/IMPLANTACION-SERVIDOR.md).

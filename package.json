@@ -2,6 +2,7 @@
   "name": "bitacola",
   "version": "0.1.0",
   "private": true,
+  "license": "AGPL-3.0-or-later",
   "description": "Bitàcola: transparència en l'ús de la IA al treball de recerca de batxillerat. Multicentre, ca/es.",
   "engines": {
     "node": ">=22.12.0"

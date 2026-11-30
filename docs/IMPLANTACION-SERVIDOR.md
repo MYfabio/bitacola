@@ -19,7 +19,7 @@ Pueden ser la misma persona. La fase 1 necesita una cuenta de administrador del 
 ### Qué hace falta
 
 - Un servidor Linux (Ubuntu o Debian) con **Docker Engine** y el complemento `docker compose`. Con 2 núcleos, 4 GB de RAM y 20 GB de disco basta para un centro.
-- Acceso al repositorio privado de GitHub (`https://github.com/MYfabio/bitacola`). Pedid que os añadan como colaboradores.
+- Acceso al repositorio público de GitHub (`https://github.com/MYfabio/bitacola`). No hace falta cuenta ni permiso para descargarlo.
 - El subdominio decidido (por ejemplo, `bitacola.vuestro-centro.cat`).
 - `openssl` en el servidor para generar los secretos.
 
